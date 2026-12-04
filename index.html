@@ -1,0 +1,2702 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>한글 첫걸음｜韓文基礎學習網站</title>
+  <!-- 載入 Google Fonts：Noto Sans KR (韓文) 與 Noto Sans TC (繁體中文) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"Noto Sans KR"', 'sans-serif'],
+            kr: ['"Noto Sans KR"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 3D 單字閃卡翻轉動畫樣式 */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    /* 隱藏橫向捲軸但保留滑動功能 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* 錄音脈衝動畫 */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      70% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+    .animate-pulse-ring {
+      animation: pulse-ring 1.5s infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- ==================== 頂部導覽列 ==================== -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <!-- 網站標題 -->
+      <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-kr font-bold text-xl shadow-sm">
+          한
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg leading-tight text-slate-900 dark:text-white">한글 첫걸음</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">零基礎韓文互動學習</p>
+        </div>
+      </button>
+
+      <!-- 桌面版主選單 -->
+      <nav id="desktop-nav" class="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+        <!-- 由 JS 動態渲染導覽按鈕 -->
+      </nav>
+
+      <!-- 右側工具列：語速切換 & 深淺色模式 -->
+      <div class="flex items-center gap-2">
+        <!-- 語速切換按鈕 -->
+        <button id="speed-toggle-btn" onclick="toggleSpeechRate()" title="切換韓文朗讀速度"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950 dark:text-indigo-300 dark:hover:bg-indigo-900 border border-indigo-200 dark:border-indigo-800 transition">
+          <span>🐢/🐇</span>
+          <span id="speed-label">正常 1.0x</span>
+        </button>
+
+        <!-- 深色／淺色模式切換 -->
+        <button id="theme-toggle-btn" onclick="toggleTheme()" aria-label="切換深淺色主題"
+          class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <span id="theme-icon" class="text-lg">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 主要內容區 ==================== -->
+  <main id="app-content" class="flex-1 max-w-6xl w-full mx-auto px-4 pt-6 pb-28 md:pb-12">
+    <!-- 各分頁畫面由 JavaScript 動態渲染 -->
+  </main>
+
+  <!-- ==================== 手機版底部導覽列 ==================== -->
+  <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-1 py-1.5 flex justify-around items-center">
+    <!-- 由 JS 動態渲染手機導覽按鈕 -->
+  </nav>
+
+  <!-- ==================== 提示訊息 (Toast) 與 自訂對話框 ==================== -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="modal-container" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"></div>
+
+  <!-- ==================== 核心資料與應用程式邏輯 ==================== -->
+  <script>
+    /**
+     * ============================================================================
+     * 第一部分：學習內容資料庫 (KOREAN_DATA)
+     * 說明：所有字母、發音規則、單字、句型、文法、短對話與測驗題皆集中於此，
+     *       日後若要擴充單字或句子，只需依照相同格式新增物件即可。
+     * ============================================================================
+     */
+    const KOREAN_DATA = {
+      // --------------------------------------------------------------------------
+      // 單元 1：韓文字母 40 音 (基本母音 10 + 複合母音 11 + 基本子音 14 + 雙子音 5)
+      // --------------------------------------------------------------------------
+      hangul: [
+        // 基本母音 (10個)
+        { char: "ㅏ", type: "basic_vowel", roman: "a", hint: "啊（嘴巴張大）", exampleKo: "아이", exampleRoman: "a-i", exampleZh: "小孩" },
+        { char: "ㅑ", type: "basic_vowel", roman: "ya", hint: "呀（i + a 快速連讀）", exampleKo: "야구", exampleRoman: "ya-gu", exampleZh: "棒球" },
+        { char: "ㅓ", type: "basic_vowel", roman: "eo", hint: "喔（嘴型自然張開，不圓唇）", exampleKo: "어머니", exampleRoman: "eo-meo-ni", exampleZh: "媽媽" },
+        { char: "ㅕ", type: "basic_vowel", roman: "yeo", hint: "唷（i + eo 快速連讀）", exampleKo: "여자", exampleRoman: "yeo-ja", exampleZh: "女生" },
+        { char: "ㅗ", type: "basic_vowel", roman: "o", hint: "歐（嘴唇向前嘟圓）", exampleKo: "오이", exampleRoman: "o-i", exampleZh: "小黃瓜" },
+        { char: "ㅛ", type: "basic_vowel", roman: "yo", hint: "優（i + o 快速連讀）", exampleKo: "요리", exampleRoman: "yo-ri", exampleZh: "料理" },
+        { char: "ㅜ", type: "basic_vowel", roman: "u", hint: "嗚（嘴唇嘟起向前突出）", exampleKo: "우유", exampleRoman: "u-yu", exampleZh: "牛奶" },
+        { char: "ㅠ", type: "basic_vowel", roman: "yu", hint: "淤（i + u 快速連讀）", exampleKo: "유리", exampleRoman: "yu-ri", exampleZh: "玻璃" },
+        { char: "ㅡ", type: "basic_vowel", roman: "eu", hint: "呃（嘴角向兩側拉開，上下齒微合）", exampleKo: "으뜸", exampleRoman: "eu-tteum", exampleZh: "第一、最棒" },
+        { char: "ㅣ", type: "basic_vowel", roman: "i", hint: "衣（嘴角向兩側拉平）", exampleKo: "이름", exampleRoman: "i-reum", exampleZh: "名字" },
+
+        // 複合母音 (11個)
+        { char: "ㅐ", type: "compound_vowel", roman: "ae", hint: "欸（嘴巴張開約兩指寬）", exampleKo: "개", exampleRoman: "gae", exampleZh: "狗" },
+        { char: "ㅒ", type: "compound_vowel", roman: "yae", hint: "耶（i + ae）", exampleKo: "얘기", exampleRoman: "yae-gi", exampleZh: "故事、話題" },
+        { char: "ㅔ", type: "compound_vowel", roman: "e", hint: "欸（嘴型比ㅐ略小，現代韓語發音極近ㅐ）", exampleKo: "게", exampleRoman: "ge", exampleZh: "螃蟹" },
+        { char: "ㅖ", type: "compound_vowel", roman: "ye", hint: "耶（i + e）", exampleKo: "예쁘다", exampleRoman: "ye-ppeu-da", exampleZh: "漂亮" },
+        { char: "ㅘ", type: "compound_vowel", roman: "wa", hint: "哇（ㅗ + ㅏ）", exampleKo: "과일", exampleRoman: "gwa-il", exampleZh: "水果" },
+        { char: "ㅙ", type: "compound_vowel", roman: "wae", hint: "歪（ㅗ + ㅐ）", exampleKo: "왜", exampleRoman: "wae", exampleZh: "為什麼" },
+        { char: "ㅚ", type: "compound_vowel", roman: "oe", hint: "威／喂（現代韓語多讀作 we）", exampleKo: "회사", exampleRoman: "hoe-sa", exampleZh: "公司" },
+        { char: "ㅝ", type: "compound_vowel", roman: "wo", hint: "窩（ㅜ + ㅓ）", exampleKo: "뭐", exampleRoman: "mwo", exampleZh: "什麼" },
+        { char: "ㅞ", type: "compound_vowel", roman: "we", hint: "威（ㅜ + ㅔ）", exampleKo: "웨이터", exampleRoman: "we-i-teo", exampleZh: "服務生" },
+        { char: "ㅟ", type: "compound_vowel", roman: "wi", hint: " 위（ㅜ + ㅣ，類似中文「威」）", exampleKo: "위", exampleRoman: "wi", exampleZh: "上面" },
+        { char: "ㅢ", type: "compound_vowel", roman: "ui", hint: "呃衣（ㅡ + ㅣ 快速滑音）", exampleKo: "의사", exampleRoman: "ui-sa", exampleZh: "醫生" },
+
+        // 基本子音 (14個)
+        { char: "ㄱ", type: "basic_consonant", roman: "g / k", hint: "哥／科（字首不送氣接近 k/g）", exampleKo: "가방", exampleRoman: "ga-bang", exampleZh: "包包" },
+        { char: "ㄴ", type: "basic_consonant", roman: "n", hint: "呢（舌尖抵上齒齦鼻音）", exampleKo: "나라", exampleRoman: "na-ra", exampleZh: "國家" },
+        { char: "ㄷ", type: "basic_consonant", roman: "d / t", hint: "得／特（字首輕送氣）", exampleKo: "다리", exampleRoman: "da-ri", exampleZh: "橋／腿" },
+        { char: "ㄹ", type: "basic_consonant", roman: "r / l", hint: "勒（字首彈舌 r，字尾舌尖抵上顎 l）", exampleKo: "라면", exampleRoman: "ra-myeon", exampleZh: "拉麵" },
+        { char: "ㅁ", type: "basic_consonant", roman: "m", hint: "摸（雙唇緊閉鼻音）", exampleKo: "모자", exampleRoman: "mo-ja", exampleZh: "帽子" },
+        { char: "ㅂ", type: "basic_consonant", roman: "b / p", hint: "波／坡（雙唇音）", exampleKo: "바다", exampleRoman: "ba-da", exampleZh: "大海" },
+        { char: "ㅅ", type: "basic_consonant", roman: "s", hint: "思（遇 ㅣ/ㅑ/ㅕ/ㅛ/ㅠ 讀如「西」）", exampleKo: "사과", exampleRoman: "sa-gwa", exampleZh: "蘋果" },
+        { char: "ㅇ", type: "basic_consonant", roman: "silent / ng", hint: "無聲／昂（在字首不發音，在字尾讀 ng）", exampleKo: "어머니", exampleRoman: "eo-meo-ni", exampleZh: "媽媽" },
+        { char: "ㅈ", type: "basic_consonant", roman: "j", hint: "茲／基（舌面音）", exampleKo: "지도", exampleRoman: "ji-do", exampleZh: "地圖" },
+        { char: "ㅊ", type: "basic_consonant", roman: "ch", hint: "次／七（送氣音，氣流強）", exampleKo: "차", exampleRoman: "cha", exampleZh: "茶／車子" },
+        { char: "ㅋ", type: "basic_consonant", roman: "k", hint: "科（ㄱ 的送氣音，強烈送氣）", exampleKo: "커피", exampleRoman: "keo-pi", exampleZh: "咖啡" },
+        { char: "ㅌ", type: "basic_consonant", roman: "t", hint: "特（ㄷ 的送氣音，強烈送氣）", exampleKo: "토마토", exampleRoman: "to-ma-to", exampleZh: "番茄" },
+        { char: "ㅍ", type: "basic_consonant", roman: "p", hint: "坡（ㅂ 的送氣音，強烈送氣）", exampleKo: "포도", exampleRoman: "po-do", exampleZh: "葡萄" },
+        { char: "ㅎ", type: "basic_consonant", roman: "h", hint: "喝（喉音送氣）", exampleKo: "하늘", exampleRoman: "ha-neul", exampleZh: "天空" },
+
+        // 雙子音 / 緊音 (5個)
+        { char: "ㄲ", type: "double_consonant", roman: "kk", hint: "ㄍ（聲帶緊繃、不送氣、音調較高）", exampleKo: "꼬리", exampleRoman: "kko-ri", exampleZh: "尾巴" },
+        { char: "ㄸ", type: "double_consonant", roman: "tt", hint: "ㄉ（聲帶緊繃、不送氣）", exampleKo: "딸기", exampleRoman: "ttal-gi", exampleZh: "草莓" },
+        { char: "ㅃ", type: "double_consonant", roman: "pp", hint: "ㄅ（雙唇緊閉後爆破、不送氣）", exampleKo: "빵", exampleRoman: "ppang", exampleZh: "麵包" },
+        { char: "ㅆ", type: "double_consonant", roman: "ss", hint: "ㄙ（氣流集中、音調較高）", exampleKo: "쓰다", exampleRoman: "sseu-da", exampleZh: "寫／苦／戴" },
+        { char: "ㅉ", type: "double_consonant", roman: "jj", hint: "ㄗ（聲帶緊繃、不送氣）", exampleKo: "짜다", exampleRoman: "jja-da", exampleZh: "鹹" }
+      ],
+
+      // --------------------------------------------------------------------------
+      // 單元 2：基礎發音規則 (收音 받침、連音、基本變音)
+      // --------------------------------------------------------------------------
+      pronunciationRules: [
+        {
+          id: "rule_batchim",
+          title: "1. 收音規則（받침 7 個代表音）",
+          badge: "核心基礎",
+          summary: "韓文字塊最下方的子音稱為「收音（받침）」。雖然有 27 種寫法，但實際在字尾發音時只會歸納為 7 種代表音，且收音只需做出口型、不爆破出來。",
+          points: [
+            { group: "ㄱ, ㅋ, ㄲ → 代表音 [k]", desc: "舌根抵住軟顎停住，不送氣。", example: "책 [책] (書) / 부엌 [부억] (廚房)" },
+            { group: "ㄴ → 代表音 [n]", desc: "舌尖抵住上齒齦鼻音。", example: "눈 [눈] (眼睛／雪) / 산 [산] (山)" },
+            { group: "ㄷ, ㅌ, ㅅ, ㅆ, ㅈ, ㅊ, ㅎ → 代表音 [t]", desc: "舌尖抵住上齒齦停住，不發出氣流。", example: "옷 [옫] (衣服) / 꽃 [꼳] (花)" },
+            { group: "ㄹ → 代表音 [l]", desc: "舌尖輕抵上顎，類似英文 ball 的字尾 l。", example: "물 [물] (水) / 달 [달] (月亮)" },
+            { group: "ㅁ → 代表音 [m]", desc: "雙唇緊閉鼻音。", example: "밤 [밤] (夜晚／栗子) / 김 [김] (海苔)" },
+            { group: "ㅂ, ㅍ → 代表音 [p]", desc: "雙唇緊閉停住，不爆破。", example: "밥 [밥] (飯) / 앞 [압] (前面)" },
+            { group: "ㅇ → 代表音 [ng]", desc: "軟顎鼻音，類似中文「昂」的韻尾。", example: "방 [방] (房間) / 강 [강] (江河)" }
+          ],
+          audioSample: "책, 눈, 옷, 물, 밥, 방"
+        },
+        {
+          id: "rule_liaison",
+          title: "2. 連音化（연음화）",
+          badge: "最常出現",
+          summary: "當前面音節有「收音」，且緊接在後面的音節以無聲子音「ㅇ」開頭時，前面的收音會直接移動到後面取代 ㅇ 的位置發音。",
+          points: [
+            { group: "單收音連音", desc: "收音直接往後連讀，讓發音更順暢。", example: "한국어 → [한구거] (韓語) / 먹어요 → [머거요] (吃)" },
+            { group: "職業與日常高頻詞", desc: "口語中幾乎每個句子都會用到連音。", example: "이름이 → [이르미] (名字是) / 있어요 → [이써요] (有)" }
+          ],
+          audioSample: "한국어, 먹어요, 이름이, 있어요"
+        },
+        {
+          id: "rule_nasalization",
+          title: "3. 鼻音化（비음화）",
+          badge: "自然順口",
+          summary: "當收音 ㄱ [k]、ㄷ [t]、ㅂ [p] 遇到後面的鼻音 ㄴ 或 ㅁ 時，為了方便發音，前面的收音會被同化成鼻音 ㅇ、ㄴ、ㅁ。",
+          points: [
+            { group: "ㅂ + ㄴ/ㅁ → [ㅁ]", desc: "敬語結尾「-습니다」必用的規則！", example: "감사합니다 → [감사함니다] (謝謝) / 입니다 → [임니다] (是)" },
+            { group: "ㄱ + ㄴ/ㅁ → [ㅇ]", desc: "舌根音轉為鼻音。", example: "한국말 → [한궁말] (韓國話) / 작년 → [장년] (去年)" },
+            { group: "ㄷ(ㅅ/ㅈ等) + ㄴ/ㅁ → [ㄴ]", desc: "舌尖音轉為鼻音。", example: "있는 → [인는] (有的) / 못 먹어요 → [몬머거요] (不能吃)" }
+          ],
+          audioSample: "감사합니다, 입니다, 한국말"
+        },
+        {
+          id: "rule_aspiration",
+          title: "4. 激音化（격음화）與 ㅎ 弱化",
+          badge: "進階變音",
+          summary: "子音 ㄱ、ㄷ、ㅂ、ㅈ 與 ㅎ 相遇時（不論前後），會合併變成送氣音 ㅋ、ㅌ、ㅍ、ㅊ；而 ㅎ 在母音之間則常弱化不發音。",
+          points: [
+            { group: "ㄱ/ㄷ/ㅂ/ㅈ + ㅎ → ㅋ/ㅌ/ㅍ/ㅊ", desc: "兩音合併為強烈送氣音。", example: "축하해요 → [추카해요] (祝賀) / 어떻게 → [어떠케] (怎麼辦)" },
+            { group: "ㅎ 弱化脫落", desc: "收音 ㅎ 後接母音 ㅇ 時，ㅎ 常不發音。", example: "좋아요 → [조아요] (好、喜歡) / 많이 → [마니] (很多)" }
+          ],
+          audioSample: "축하해요, 어떻게, 좋아요, 많이"
+        },
+        {
+          id: "rule_tensification",
+          title: "5. 硬音化（경음화）",
+          badge: "語氣飽滿",
+          summary: "當收音 ㄱ、ㄷ、ㅂ 後面緊接 ㄱ、ㄷ、ㅂ、ㅅ、ㅈ 時，後面的子音會變成緊音（雙子音）ㄲ、ㄸ、ㅃ、ㅆ、ㅉ。",
+          points: [
+            { group: "常見硬音化單字", desc: "發音時聲帶需稍微用力緊繃。", example: "학교 → [학꾜] (學校) / 식당 → [식땅] (餐廳) / 학생 → [학쌩] (學生)" }
+          ],
+          audioSample: "학교, 식당, 학생"
+        }
+      ],
+
+      // --------------------------------------------------------------------------
+      // 單元 3：基礎單字 (共 100 個，分為 6 大主題)
+      // --------------------------------------------------------------------------
+      vocabulary: [
+        // 1. 問候與禮貌 (16個)
+        { id: "v001", category: "問候與禮貌", ko: "안녕하세요", roman: "an-nyeong-ha-se-yo", hint: "安娘哈塞唷", zh: "你好（敬語）" },
+        { id: "v002", category: "問候與禮貌", ko: "감사합니다", roman: "gam-sa-ham-ni-da", hint: "康撒哈咪搭", zh: "謝謝" },
+        { id: "v003", category: "問候與禮貌", ko: "고마워요", roman: "go-ma-wo-yo", hint: "扣媽窩唷", zh: "謝謝（親切敬語）" },
+        { id: "v004", category: "問候與禮貌", ko: "죄송합니다", roman: "joe-song-ham-ni-da", hint: "催松哈咪搭", zh: "對不起、抱歉" },
+        { id: "v005", category: "問候與禮貌", ko: "미안해요", roman: "mi-an-hae-yo", hint: "米安嘿唷", zh: "不好意思、抱歉" },
+        { id: "v006", category: "問候與禮貌", ko: "네", roman: "ne", hint: "內", zh: "是、好的" },
+        { id: "v007", category: "問候與禮貌", ko: "아니요", roman: "a-ni-yo", hint: "阿尼唷", zh: "不是、不" },
+        { id: "v008", category: "問候與禮貌", ko: "반갑습니다", roman: "ban-gap-seum-ni-da", hint: "盤嘎思咪搭", zh: "很高興認識你" },
+        { id: "v009", category: "問候與禮貌", ko: "안녕히 가세요", roman: "an-nyeong-hi ga-se-yo", hint: "安娘히 卡塞唷", zh: "再見（對離開的人說）" },
+        { id: "v010", category: "問候與禮貌", ko: "안녕히 계세요", roman: "an-nyeong-hi gye-se-yo", hint: "安娘히 給塞唷", zh: "再見（對留下的人說）" },
+        { id: "v011", category: "問候與禮貌", ko: "실례합니다", roman: "sil-lye-ham-ni-da", hint: "西咧哈咪搭", zh: "打擾了、借過" },
+        { id: "v012", category: "問候與禮貌", ko: "괜찮아요", roman: "gwaen-cha-na-yo", hint: "昆恰那唷", zh: "沒關係" },
+        { id: "v013", category: "問候與禮貌", ko: "축하합니다", roman: "chuk-ha-ham-ni-da", hint: "秋卡哈咪搭", zh: "恭喜、祝賀" },
+        { id: "v014", category: "問候與禮貌", ko: "여보세요", roman: "yeo-bo-se-yo", hint: "唷波塞唷", zh: "喂（接電話時）" },
+        { id: "v015", category: "問候與禮貌", ko: "잘 먹겠습니다", roman: "jal meok-get-seum-ni-da", hint: "擦 摸給思咪搭", zh: "我開動了（感謝款待）" },
+        { id: "v016", category: "問候與禮貌", ko: "잘 먹었습니다", roman: "jal meo-geot-seum-ni-da", hint: "擦 摸勾思咪搭", zh: "我吃飽了（謝謝招待）" },
+
+        // 2. 數字與金額 (18個)
+        { id: "v017", category: "數字與金額", ko: "일", roman: "il", hint: "一", zh: "一（漢字音：日期/金額/電話）" },
+        { id: "v018", category: "數字與金額", ko: "이", roman: "i", hint: "衣", zh: "二（漢字音）" },
+        { id: "v019", category: "數字與金額", ko: "삼", roman: "sam", hint: "三", zh: "三（漢字音）" },
+        { id: "v020", category: "數字與金額", ko: "사", roman: "sa", hint: "撒", zh: "四（漢字音）" },
+        { id: "v021", category: "數字與金額", ko: "오", roman: "o", hint: "歐", zh: "五（漢字音）" },
+        { id: "v022", category: "數字與金額", ko: "육", roman: "yuk", hint: "育", zh: "六（漢字音）" },
+        { id: "v023", category: "數字與金額", ko: "칠", roman: "chil", hint: "七", zh: "七（漢字音）" },
+        { id: "v024", category: "數字與金額", ko: "팔", roman: "pal", hint: "趴", zh: "八（漢字音）" },
+        { id: "v025", category: "數字與金額", ko: "구", roman: "gu", hint: "姑", zh: "九（漢字音）" },
+        { id: "v026", category: "數字與金額", ko: "십", roman: "sip", hint: "西", zh: "十（漢字音）" },
+        { id: "v027", category: "數字與金額", ko: "백", roman: "baek", hint: "北", zh: "百（漢字音）" },
+        { id: "v028", category: "數字與金額", ko: "천", roman: "cheon", hint: "川", zh: "千（漢字音）" },
+        { id: "v029", category: "數字與金額", ko: "만", roman: "man", hint: "曼", zh: "萬（漢字音）" },
+        { id: "v030", category: "數字與金額", ko: "하나", roman: "ha-na", hint: "哈那", zh: "一個（固有詞：數量/年齡）" },
+        { id: "v031", category: "數字與金額", ko: "둘", roman: "dul", hint: "度", zh: "兩個（固有詞）" },
+        { id: "v032", category: "數字與金額", ko: "셋", roman: "set", hint: "塞", zh: "三個（固有詞）" },
+        { id: "v033", category: "數字與金額", ko: "넷", roman: "net", hint: "內", zh: "四個（固有詞）" },
+        { id: "v034", category: "數字與金額", ko: "원", roman: "won", hint: "翁", zh: "韓元（貨幣單位）" },
+
+        // 3. 家人與稱謂 (16個)
+        { id: "v035", category: "家人與稱謂", ko: "가족", roman: "ga-jok", hint: "卡揪", zh: "家人、家庭" },
+        { id: "v036", category: "家人與稱謂", ko: "어머니", roman: "eo-meo-ni", hint: "歐摸尼", zh: "母親" },
+        { id: "v037", category: "家人與稱謂", ko: "아버지", roman: "a-beo-ji", hint: "阿波基", zh: "父親" },
+        { id: "v038", category: "家人與稱謂", ko: "엄마", roman: "eom-ma", hint: "翁媽", zh: "媽媽（口語）" },
+        { id: "v039", category: "家人與稱謂", ko: "아빠", roman: "a-ppa", hint: "阿爸", zh: "爸爸（口語）" },
+        { id: "v040", category: "家人與稱謂", ko: "오빠", roman: "o-ppa", hint: "歐爸", zh: "哥哥（女生稱呼）" },
+        { id: "v041", category: "家人與稱謂", ko: "형", roman: "hyeong", hint: "兄", zh: "哥哥（男生稱呼）" },
+        { id: "v042", category: "家人與稱謂", ko: "언니", roman: "eon-ni", hint: "翁尼", zh: "姊姊（女生稱呼）" },
+        { id: "v043", category: "家人與稱謂", ko: "누나", roman: "nu-na", hint: "努那", zh: "姊姊（男生稱呼）" },
+        { id: "v044", category: "家人與稱謂", ko: "동생", roman: "dong-saeng", hint: "東生", zh: "弟弟／妹妹" },
+        { id: "v045", category: "家人與稱謂", ko: "남동생", roman: "nam-dong-saeng", hint: "南東生", zh: "弟弟" },
+        { id: "v046", category: "家人與稱謂", ko: "여동생", roman: "yeo-dong-saeng", hint: "唷東生", zh: "妹妹" },
+        { id: "v047", category: "家人與稱謂", ko: "할머니", roman: "hal-meo-ni", hint: "哈摸尼", zh: "奶奶、外婆" },
+        { id: "v048", category: "家人與稱謂", ko: "할아버지", roman: "ha-ra-beo-ji", hint: "哈拉波基", zh: "爺爺、外公" },
+        { id: "v049", category: "家人與稱謂", ko: "친구", roman: "chin-gu", hint: "親辜", zh: "朋友" },
+        { id: "v050", category: "家人與稱謂", ko: "선생님", roman: "seon-saeng-nim", hint: "松生您", zh: "老師" },
+
+        // 4. 飲食與餐廳 (18個)
+        { id: "v051", category: "飲食與餐廳", ko: "밥", roman: "bap", hint: "怕", zh: "飯、餐" },
+        { id: "v052", category: "飲食與餐廳", ko: "물", roman: "mul", hint: "木", zh: "水" },
+        { id: "v053", category: "飲食與餐廳", ko: "김치", roman: "gim-chi", hint: "金七", zh: "泡菜" },
+        { id: "v054", category: "飲食與餐廳", ko: "불고기", roman: "bul-go-gi", hint: "布扣基", zh: "韓式烤肉" },
+        { id: "v055", category: "飲食與餐廳", ko: "비빔밥", roman: "bi-bim-bap", hint: "逼逼怕", zh: "韓式拌飯" },
+        { id: "v056", category: "飲食與餐廳", ko: "라면", roman: "ra-myeon", hint: "拉麵", zh: "拉麵、泡麵" },
+        { id: "v057", category: "飲食與餐廳", ko: "떡볶이", roman: "tteok-bok-ki", hint: "豆波基", zh: "辣炒年糕" },
+        { id: "v058", category: "飲食與餐廳", ko: "삼겹살", roman: "sam-gyeop-sal", hint: "三gyeop撒", zh: "烤五花肉" },
+        { id: "v059", category: "飲食與餐廳", ko: "치킨", roman: "chi-kin", hint: "七肯", zh: "炸雞" },
+        { id: "v060", category: "飲食與餐廳", ko: "커피", roman: "keo-pi", hint: "科皮", zh: "咖啡" },
+        { id: "v061", category: "飲食與餐廳", ko: "차", roman: "cha", hint: "恰", zh: "茶" },
+        { id: "v062", category: "飲食與餐廳", ko: "우유", roman: "u-yu", hint: "嗚淤", zh: "牛奶" },
+        { id: "v063", category: "飲食與餐廳", ko: "빵", roman: "ppang", hint: "胖", zh: "麵包" },
+        { id: "v064", category: "飲食與餐廳", ko: "과일", roman: "gwa-il", hint: "瓜一", zh: "水果" },
+        { id: "v065", category: "飲食與餐廳", ko: "사과", roman: "sa-gwa", hint: "撒瓜", zh: "蘋果" },
+        { id: "v066", category: "飲食與餐廳", ko: "맛있어요", roman: "ma-si-sseo-yo", hint: "媽西搜唷", zh: "好吃" },
+        { id: "v067", category: "飲食與餐廳", ko: "매워요", roman: "mae-wo-yo", hint: "美窩唷", zh: "很辣" },
+        { id: "v068", category: "飲食與餐廳", ko: "메뉴", roman: "me-nyu", hint: "美紐", zh: "菜單" },
+
+        // 5. 日常用品與場所 (16個)
+        { id: "v069", category: "日常用品與場所", ko: "집", roman: "jip", hint: "集", zh: "家、房子" },
+        { id: "v070", category: "日常用品與場所", ko: "학교", roman: "hak-gyo", hint: "哈kyo", zh: "學校" },
+        { id: "v071", category: "日常用品與場所", ko: "회사", roman: "hoe-sa", hint: "會撒", zh: "公司" },
+        { id: "v072", category: "日常用品與場所", ko: "병원", roman: "byeong-won", hint: "平翁", zh: "醫院" },
+        { id: "v073", category: "日常用品與場所", ko: "은행", roman: "eun-haeng", hint: "恩hen", zh: "銀行" },
+        { id: "v074", category: "日常用品與場所", ko: "식당", roman: "sik-dang", hint: "西當", zh: "餐廳" },
+        { id: "v075", category: "日常用品與場所", ko: "카페", roman: "ka-pe", hint: "卡佩", zh: "咖啡廳" },
+        { id: "v076", category: "日常用品與場所", ko: "화장실", roman: "hwa-jang-sil", hint: "花將西", zh: "洗手間、廁所" },
+        { id: "v077", category: "日常用品與場所", ko: "지하철역", roman: "ji-ha-cheol-lyeok", hint: "基哈秋優", zh: "地鐵站" },
+        { id: "v078", category: "日常用品與場所", ko: "가방", roman: "ga-bang", hint: "卡邦", zh: "包包" },
+        { id: "v079", category: "日常用品與場所", ko: "휴대폰", roman: "hyu-dae-pon", hint: "休得碰", zh: "手機" },
+        { id: "v080", category: "日常用品與場所", ko: "책", roman: "chaek", hint: "切", zh: "書本" },
+        { id: "v081", category: "日常用品與場所", ko: "돈", roman: "don", hint: "東", zh: "錢" },
+        { id: "v082", category: "日常用品與場所", ko: "카드", roman: "ka-deu", hint: "卡得", zh: "卡片、信用卡" },
+        { id: "v083", category: "日常用品與場所", ko: "옷", roman: "ot", hint: "歐", zh: "衣服" },
+        { id: "v084", category: "日常用品與場所", ko: "신발", roman: "sin-bal", hint: "新巴", zh: "鞋子" },
+
+        // 6. 時間與星期 (16個)
+        { id: "v085", category: "時間與星期", ko: "오늘", roman: "o-neul", hint: "歐呢", zh: "今天" },
+        { id: "v086", category: "時間與星期", ko: "내일", roman: "nae-il", hint: "內一", zh: "明天" },
+        { id: "v087", category: "時間與星期", ko: "어제", roman: "eo-je", hint: "歐接", zh: "昨天" },
+        { id: "v088", category: "時間與星期", ko: "지금", roman: "ji-geum", hint: "基跟", zh: "現在" },
+        { id: "v089", category: "時間與星期", ko: "아침", roman: "a-chim", hint: "阿七", zh: "早上、早餐" },
+        { id: "v090", category: "時間與星期", ko: "점심", roman: "jeom-sim", hint: "從心", zh: "中午、午餐" },
+        { id: "v091", category: "時間與星期", ko: "저녁", roman: "jeo-nyeok", hint: "秋紐", zh: "晚上、晚餐" },
+        { id: "v092", category: "時間與星期", ko: "밤", roman: "bam", hint: "胖", zh: "夜晚" },
+        { id: "v093", category: "時間與星期", ko: "월요일", roman: "wo-ryo-il", hint: "窩優一", zh: "星期一" },
+        { id: "v094", category: "時間與星期", ko: "화요일", roman: "hwa-yo-il", hint: "花優一", zh: "星期二" },
+        { id: "v095", category: "時間與星期", ko: "수요일", roman: "su-yo-il", hint: "蘇優一", zh: "星期三" },
+        { id: "v096", category: "時間與星期", ko: "목요일", roman: "mo-gyo-il", hint: "摸gyo一", zh: "星期四" },
+        { id: "v097", category: "時間與星期", ko: "금요일", roman: "geu-myo-il", hint: "跟優一", zh: "星期五" },
+        { id: "v098", category: "時間與星期", ko: "토요일", roman: "to-yo-il", hint: "透優一", zh: "星期六" },
+        { id: "v099", category: "時間與星期", ko: "일요일", roman: "i-ryo-il", hint: "一優一", zh: "星期日" },
+        { id: "v100", category: "時間與星期", ko: "주말", roman: "ju-mal", hint: "珠媽", zh: "週末" }
+      ],
+
+      // --------------------------------------------------------------------------
+      // 單元 4：基礎句型 (共 30 句，分為 5 大情境)
+      // --------------------------------------------------------------------------
+      sentences: [
+        // 1. 自我介紹 (6句)
+        { id: "s01", category: "自我介紹", ko: "안녕하세요. 처음 뵙겠습니다.", roman: "An-nyeong-ha-se-yo. Cheo-eum boep-get-seum-ni-da.", zh: "你好，初次見面請多指教。" },
+        { id: "s02", category: "自我介紹", ko: "저는 대만 사람입니다.", roman: "Jeo-neun dae-man sa-ra-mim-ni-da.", zh: "我是台灣人。" },
+        { id: "s03", category: "自我介紹", ko: "제 이름은 민수예요.", roman: "Je i-reu-meun min-su-ye-yo.", zh: "我的名字是敏洙。" },
+        { id: "s04", category: "自我介紹", ko: "저는 학생이에요.", roman: "Jeo-neun hak-saeng-i-e-yo.", zh: "我是學生。" },
+        { id: "s05", category: "自我介紹", ko: "만나서 반갑습니다.", roman: "Man-na-seo ban-gap-seum-ni-da.", zh: "很高興見到你。" },
+        { id: "s06", category: "自我介紹", ko: "한국어를 공부하고 있어요.", roman: "Han-gu-geo-reul gong-bu-ha-go i-sseo-yo.", zh: "我正在學韓文。" },
+
+        // 2. 日常問候 (6句)
+        { id: "s07", category: "日常問候", ko: "오늘 날씨가 정말 좋네요.", roman: "O-neul nal-ssi-ga jeong-mal jon-ne-yo.", zh: "今天天氣真好呢。" },
+        { id: "s08", category: "日常問候", ko: "요즘 어떻게 지내세요?", roman: "Yo-jeum eo-tteo-ke ji-nae-se-yo?", zh: "最近過得怎麼樣？" },
+        { id: "s09", category: "日常問候", ko: "네, 잘 지내고 있어요.", roman: "Ne, jal ji-nae-go i-sseo-yo.", zh: "是的，我過得很好。" },
+        { id: "s10", category: "日常問候", ko: "밥 먹었어요?", roman: "Bap meo-geo-sseo-yo?", zh: "吃飯了嗎？（韓式親切問候）" },
+        { id: "s11", category: "日常問候", ko: "주말 잘 보내세요.", roman: "Ju-mal jal bo-nae-se-yo.", zh: "祝你週末愉快。" },
+        { id: "s12", category: "日常問候", ko: "내일 또 만나요!", roman: "Nae-il tto man-na-yo!", zh: "明天再見喔！" },
+
+        // 3. 餐廳點餐 (6句)
+        { id: "s13", category: "餐廳點餐", ko: "여기요, 주문할게요.", roman: "Yeo-gi-yo, ju-mun-hal-ge-yo.", zh: "不好意思（這裡），我要點餐。" },
+        { id: "s14", category: "餐廳點餐", ko: "메뉴판 좀 주세요.", roman: "Me-nyu-pan jom ju-se-yo.", zh: "請給我菜單。" },
+        { id: "s15", category: "餐廳點餐", ko: "비빔밥 하나 주세요.", roman: "Bi-bim-bap ha-na ju-se-yo.", zh: "請給我一份拌飯。" },
+        { id: "s16", category: "餐廳點餐", ko: "아이스 아메리카노 두 잔 주세요.", roman: "A-i-seu a-me-ri-ka-no du jan ju-se-yo.", zh: "請給我兩杯冰美式咖啡。" },
+        { id: "s17", category: "餐廳點餐", ko: "물 좀 더 주세요.", roman: "Mul jom deo ju-se-yo.", zh: "請再給我一點水。" },
+        { id: "s18", category: "餐廳點餐", ko: "계산해 주세요.", roman: "Gye-san-hae ju-se-yo.", zh: "請幫我結帳。" },
+
+        // 4. 交通問路 (6句)
+        { id: "s19", category: "交通問路", ko: "실례합니다, 길 좀 물을게요.", roman: "Sil-lye-ham-ni-da, gil jom mu-reul-ge-yo.", zh: "打擾一下，請問個路。" },
+        { id: "s20", category: "交通問路", ko: "화장실이 어디에 있어요?", roman: "Hwa-jang-si-ri eo-di-e i-sseo-yo?", zh: "洗手間在哪裡？" },
+        { id: "s21", category: "交通問路", ko: "지하철역이 어디예요?", roman: "Ji-ha-cheol-lyeo-gi eo-di-ye-yo?", zh: "地鐵站在哪裡？" },
+        { id: "s22", category: "交通問路", ko: "이 버스는 명동에 가요?", roman: "I beo-seu-neun myeong-dong-e ga-yo?", zh: "這班公車有去明洞嗎？" },
+        { id: "s23", category: "交通問路", ko: "오른쪽으로 가세요.", roman: "O-reun-jjo-geu-ro ga-se-yo.", zh: "請往右邊走。" },
+        { id: "s24", category: "交通問路", ko: "여기에서 멀어요?", roman: "Yeo-gi-e-seo meo-reo-yo?", zh: "離這裡遠嗎？" },
+
+        // 5. 商店購物 (6句)
+        { id: "s25", category: "商店購物", ko: "이거 얼마예요?", roman: "I-geo eol-ma-ye-yo?", zh: "這個多少錢？" },
+        { id: "s26", category: "商店購物", ko: "너무 비싸요. 좀 깎아 주세요.", roman: "Neo-mu bi-ssa-yo. Jom kka-kka ju-se-yo.", zh: "太貴了，請算便宜一點。" },
+        { id: "s27", category: "商店購物", ko: "다른 색깔 있어요?", roman: "Da-reun saek-kkal i-sseo-yo?", zh: "有其他顏色嗎？" },
+        { id: "s28", category: "商店購物", ko: "입어 봐도 돼요?", roman: "I-beo bwa-do dwae-yo?", zh: "可以試穿嗎？" },
+        { id: "s29", category: "商店購物", ko: "이걸로 주세요.", roman: "I-geol-lo ju-se-yo.", zh: "請給我這個。" },
+        { id: "s30", category: "商店購物", ko: "카드로 계산할게요.", roman: "Ka-deu-ro gye-san-hal-ge-yo.", zh: "我要刷卡結帳。" }
+      ],
+
+      // --------------------------------------------------------------------------
+      // 單元 5：基礎文法 (5 大核心助詞與句尾變化)
+      // --------------------------------------------------------------------------
+      grammar: [
+        {
+          id: "g01",
+          title: "1. 은 / 는（主題助詞）",
+          rule: "前字有收音接「은」，無收音接「는」",
+          explanation: "用來標示句子的「主題」，或用於「對比」兩個事物。自我介紹說「我是…」時最常用。",
+          examples: [
+            { ko: "저는 학생입니다.", roman: "Jeo-neun hak-saeng-im-ni-da.", zh: "我是學生。（저 無收音 → 는）" },
+            { ko: "이것은 사과예요.", roman: "I-geo-seun sa-gwa-ye-yo.", zh: "這個是蘋果。（이것 有收音 → 은）" }
+          ]
+        },
+        {
+          id: "g02",
+          title: "2. 이 / 가（主格助詞）",
+          rule: "前字有收音接「이」，無收音接「가」",
+          explanation: "用來標示動作或狀態的「主語」，常用在形容詞前（如好吃、漂亮）、表達「有/沒有（있다/없다）」或回答「誰/哪個」的疑問。",
+          examples: [
+            { ko: "김치가 맛있어요.", roman: "Gim-chi-ga ma-si-sseo-yo.", zh: "泡菜很好吃。（김치 無收音 → 가）" },
+            { ko: "시간이 없어요.", roman: "Si-ga-ni eop-seo-yo.", zh: "沒有時間。（시간 有收音 → 이）" }
+          ]
+        },
+        {
+          id: "g03",
+          title: "3. 을 / 를（受格助詞）",
+          rule: "前字有收音接「을」，無收音接「를」",
+          explanation: "放在名詞後面，標示動作直接作用的「受詞（賓語）」，相當於英文的及物動詞受詞。",
+          examples: [
+            { ko: "밥을 먹어요.", roman: "Ba-beul meo-geo-yo.", zh: "吃飯。（밥 有收音 → 을）" },
+            { ko: "커피를 마셔요.", roman: "Keo-pi-reul ma-syeo-yo.", zh: "喝咖啡。（커피 無收音 → 를）" }
+          ]
+        },
+        {
+          id: "g04",
+          title: "4. -이에요 / -예요（名詞肯定句尾「是…」）",
+          rule: "名詞有收音接「-이에요」，無收音接「-예요」",
+          explanation: "接在名詞後方，表示「是某人／某物」，屬於親切自然的敬語表達。",
+          examples: [
+            { ko: "저는 대만 사람이에요.", roman: "Jeo-neun dae-man sa-ra-mi-e-yo.", zh: "我是台灣人。（사람 有收音 → 이에요）" },
+            { ko: "여기는 카페예요.", roman: "Yeo-gi-neun ka-pe-ye-yo.", zh: "這裡是咖啡廳。（카페 無收音 → 예요）" }
+          ]
+        },
+        {
+          id: "g05",
+          title: "5. -습니다 / -아요·어요（敬語終結詞尾）",
+          rule: "正式格式體「-습니다/ㅂ니다」 vs 口語敬語「-아요/어요」",
+          explanation: "韓文動詞與形容詞變化看字尾母音：字幹最後母音為 ㅏ、ㅗ 時接「-아요」，其他母音接「-어요」，하다 動詞則變為「해요」。",
+          examples: [
+            { ko: "한국어를 공부합니다 / 공부해요.", roman: "Han-gu-geo-reul gong-bu-ham-ni-da / gong-bu-hae-yo.", zh: "學習韓文。（正式體 vs 口語敬語）" },
+            { ko: "집에 가요. / 책을 읽어요.", roman: "Ji-be ga-yo. / Chae-geul il-geo-yo.", zh: "回家。（가+아요→가요）／看書。（읽+어요）" }
+          ]
+        }
+      ],
+
+      // --------------------------------------------------------------------------
+      // 閱讀單元：短對話閱讀（每篇 4-6 句，點擊單字可看解釋）
+      // --------------------------------------------------------------------------
+      dialogues: [
+        {
+          id: "d01",
+          title: "對話 1：第一次見面自我介紹",
+          level: "入門",
+          lines: [
+            {
+              speaker: "민수 (敏洙)",
+              ko: "안녕하세요! 저는 민수예요.",
+              zh: "你好！我是敏洙。",
+              tokens: [
+                { word: "안녕하세요", roman: "an-nyeong-ha-se-yo", meaning: "你好（敬語問候）" },
+                { word: "저는", roman: "jeo-neun", meaning: "我（저 我 + 는 主題助詞）" },
+                { word: "민수예요", roman: "min-su-ye-yo", meaning: "是敏洙（민수 人名 + 예요 是）" }
+              ]
+            },
+            {
+              speaker: "지영 (智英)",
+              ko: "안녕하세요. 저는 지영이에요.",
+              zh: "你好，我是智英。",
+              tokens: [
+                { word: "안녕하세요", roman: "an-nyeong-ha-se-yo", meaning: "你好" },
+                { word: "저는", roman: "jeo-neun", meaning: "我" },
+                { word: "지영이에요", roman: "ji-yeong-i-e-yo", meaning: "是智英（有收音接 이에요）" }
+              ]
+            },
+            {
+              speaker: "민수 (敏洙)",
+              ko: "지영 씨는 대만 사람이에요?",
+              zh: "智英小姐是台灣人嗎？",
+              tokens: [
+                { word: "지영 씨는", roman: "ji-yeong ssi-neun", meaning: "智英小姐／先生（씨 為禮貌稱謂）" },
+                { word: "대만", roman: "dae-man", meaning: "台灣" },
+                { word: "사람이에요?", roman: "sa-ra-mi-e-yo", meaning: "是…人嗎？" }
+              ]
+            },
+            {
+              speaker: "지영 (智英)",
+              ko: "네, 맞아요. 만나서 반갑습니다!",
+              zh: "是的，沒錯。很高興認識你！",
+              tokens: [
+                { word: "네", roman: "ne", meaning: "是的" },
+                { word: "맞아요", roman: "ma-ja-yo", meaning: "對、沒錯（原型：맞다）" },
+                { word: "만나서", roman: "man-na-seo", meaning: "見面（因為見到你）" },
+                { word: "반갑습니다", roman: "ban-gap-seum-ni-da", meaning: "很高興、欣喜" }
+              ]
+            }
+          ]
+        },
+        {
+          id: "d02",
+          title: "對話 2：在咖啡廳點餐",
+          level: "實用",
+          lines: [
+            {
+              speaker: "직원 (店員)",
+              ko: "어서 오세요! 무엇을 드릴까요?",
+              zh: "歡迎光臨！請問需要點什麼呢？",
+              tokens: [
+                { word: "어서 오세요", roman: "eo-seo o-se-yo", meaning: "歡迎光臨" },
+                { word: "무엇을", roman: "mu-eo-seul", meaning: "什麼（受詞）" },
+                { word: "드릴까요?", roman: "deu-ril-kka-yo", meaning: "為您送上呢？（주다 的敬語）" }
+              ]
+            },
+            {
+              speaker: "손님 (顧客)",
+              ko: "아이스 아메리카노 한 잔 주세요.",
+              zh: "請給我一杯冰美式咖啡。",
+              tokens: [
+                { word: "아이스", roman: "a-i-seu", meaning: "冰的（Ice）" },
+                { word: "아메리카노", roman: "a-me-ri-ka-no", meaning: "美式咖啡" },
+                { word: "한 잔", roman: "han jan", meaning: "一杯（하나 接量詞時簡化為 한）" },
+                { word: "주세요", roman: "ju-se-yo", meaning: "請給我" }
+              ]
+            },
+            {
+              speaker: "직원 (店員)",
+              ko: "네, 알겠습니다. 사천오백 원입니다.",
+              zh: "好的，收到。一共是 4,500 韓元。",
+              tokens: [
+                { word: "알겠습니다", roman: "al-get-seum-ni-da", meaning: "我知道了、好的" },
+                { word: "사천오백", roman: "sa-cheo-no-baek", meaning: "四千五百（4,500）" },
+                { word: "원입니다", roman: "wo-nim-ni-da", meaning: "是…韓元" }
+              ]
+            },
+            {
+              speaker: "손님 (顧客)",
+              ko: "여기 카드로 계산할게요. 감사합니다.",
+              zh: "這裡用刷卡結帳，謝謝。",
+              tokens: [
+                { word: "여기", roman: "yeo-gi", meaning: "這裡" },
+                { word: "카드로", roman: "ka-deu-ro", meaning: "用卡片（로 表示工具/方式）" },
+                { word: "계산할게요", roman: "gye-san-hal-ge-yo", meaning: "我來結帳" },
+                { word: "감사합니다", roman: "gam-sa-ham-ni-da", meaning: "謝謝" }
+              ]
+            }
+          ]
+        },
+        {
+          id: "d03",
+          title: "對話 3：詢問地鐵站方向",
+          level: "旅遊",
+          lines: [
+            {
+              speaker: "여행자 (旅客)",
+              ko: "실례합니다. 지하철역이 어디에 있어요?",
+              zh: "打擾一下，請問地鐵站在哪裡？",
+              tokens: [
+                { word: "실례합니다", roman: "sil-lye-ham-ni-da", meaning: "打擾了、借過" },
+                { word: "지하철역이", roman: "ji-ha-cheol-lyeo-gi", meaning: "地鐵站（主語）" },
+                { word: "어디에", roman: "eo-di-e", meaning: "在哪裡" },
+                { word: "있어요?", roman: "i-sseo-yo", meaning: "有、在" }
+              ]
+            },
+            {
+              speaker: "행인 (路人)",
+              ko: "저기 은행 옆에 있어요. 오른쪽으로 가세요.",
+              zh: "就在那邊銀行的旁邊，請往右邊走。",
+              tokens: [
+                { word: "저기", roman: "jeo-gi", meaning: "那裡" },
+                { word: "은행", roman: "eun-haeng", meaning: "銀行" },
+                { word: "옆에", roman: "yeo-pe", meaning: "在旁邊" },
+                { word: "오른쪽으로", roman: "o-reun-jjo-geu-ro", meaning: "往右邊" },
+                { word: "가세요", roman: "ga-se-yo", meaning: "請走、請去" }
+              ]
+            },
+            {
+              speaker: "여행자 (旅客)",
+              ko: "여기에서 멀어요?",
+              zh: "離這裡遠嗎？",
+              tokens: [
+                { word: "여기에서", roman: "yeo-gi-e-seo", meaning: "從這裡" },
+                { word: "멀어요?", roman: "meo-reo-yo", meaning: "遠嗎？（原型：멀다）" }
+              ]
+            },
+            {
+              speaker: "행인 (路人)",
+              ko: "아니요, 아주 가까워요. 걸어서 삼 분 걸려요.",
+              zh: "不，非常近，走路只要三分鐘。",
+              tokens: [
+                { word: "아니요", roman: "a-ni-yo", meaning: "不、不是" },
+                { word: "아주", roman: "a-ju", meaning: "非常" },
+                { word: "가까워요", roman: "ga-kka-wo-yo", meaning: "很近（原型：가깝다）" },
+                { word: "걸어서", roman: "geo-reo-seo", meaning: "走路、步行" },
+                { word: "삼 분", roman: "sam bun", meaning: "三分鐘" },
+                { word: "걸려요", roman: "geol-lyeo-yo", meaning: "花費（時間）" }
+              ]
+            }
+          ]
+        }
+      ],
+
+      // --------------------------------------------------------------------------
+      // 測驗題庫：涵蓋單元 1～5 小測驗與閱讀測驗（選擇題、配對題、填空題）
+      // --------------------------------------------------------------------------
+      quizzes: {
+        unit1: {
+          title: "單元 1 小測驗：韓文字母 40 音",
+          questions: [
+            {
+              type: "mcq",
+              question: "基本母音「ㅏ」的發音接近下列哪個中文諧音？",
+              options: ["啊 (a)", "歐 (o)", "嗚 (u)", "衣 (i)"],
+              answer: 0,
+              explanation: "「ㅏ」發音為 a，嘴型自然張大，接近中文的「啊」。"
+            },
+            {
+              type: "mcq",
+              question: "子音「ㅇ」放在音節「字首」（例如：아이 的 아）時如何發音？",
+              options: ["發 ng 鼻音", "不發音（無聲）", "發 h 喉音", "發 m 雙唇音"],
+              answer: 1,
+              explanation: "「ㅇ」在字首時僅作為佔位符號，不發音；只有放在字尾當收音時才發 ng 音。"
+            },
+            {
+              type: "fill",
+              question: "請拼出韓文「牛奶」的正確寫法：（提示：u-yu）",
+              sentenceTemplate: "牛奶的韓文是：[ ___ ]",
+              chips: ["우유", "오이", "아이", "여우"],
+              answer: "우유",
+              explanation: "「우 (u) + 유 (yu) = 우유」，意思是牛奶；오이 是小黃瓜，아이 是小孩。"
+            },
+            {
+              type: "match",
+              question: "請將左邊的韓文字母與右邊的羅馬拼音配對：",
+              pairs: [
+                { left: "ㅁ", right: "m（雙唇鼻音）" },
+                { left: "ㅅ", right: "s（思／西）" },
+                { left: "ㅎ", right: "h（喉音送氣）" },
+                { left: "ㅃ", right: "pp（雙子音緊音）" }
+              ],
+              explanation: "ㅁ 為雙唇音 m，ㅅ 為擦音 s，ㅎ 為喉音 h，ㅃ 為不送氣緊音 pp。"
+            }
+          ]
+        },
+        unit2: {
+          title: "單元 2 小測驗：基礎發音規則",
+          questions: [
+            {
+              type: "mcq",
+              question: "「한국어（韓語）」因為連音化規則，實際念起來的發音是？",
+              options: ["[한구거]", "[한국어]", "[한궁어]", "[한쿠거]"],
+              answer: 0,
+              explanation: "前面音節的收音「ㄱ」遇到後面無聲的「ㅇ」，會直接連音過去，念成 [한구거]。"
+            },
+            {
+              type: "mcq",
+              question: "「감사합니다（謝謝）」因為鼻音化規則，實際發音為何？",
+              options: ["[감사합니다]", "[감사함니다]", "[감사합미다]", "[감싸함니다]"],
+              answer: 1,
+              explanation: "收音「ㅂ」遇到後面的鼻音「ㄴ」時，會被同化成雙唇鼻音「ㅁ」，因此念成 [감사함니다]。"
+            },
+            {
+              type: "fill",
+              question: "收音「ㅅ, ㅈ, ㅊ, ㄷ, ㅌ」在字尾沒有連音時，統一歸納為哪個代表音？",
+              sentenceTemplate: "「옷（衣服）」的實際發音為：[ ___ ]",
+              chips: ["[옫]", "[옷]", "[온]", "[옴]"],
+              answer: "[옫]",
+              explanation: "ㅅ 在字尾作收音時歸納為舌尖代表音 [t]（即 ㄷ 收音），舌尖抵住上齒齦不送氣。"
+            },
+            {
+              type: "match",
+              question: "請配對單字與其實際變音後的發音：",
+              pairs: [
+                { left: "좋아요（喜歡）", right: "[조아요]（ㅎ弱化）" },
+                { left: "학교（學校）", right: "[학꾜]（硬音化）" },
+                { left: "축하해요（祝賀）", right: "[추카해요]（激音化）" },
+                { left: "이름이（名字是）", right: "[이르미]（連音化）" }
+              ],
+              explanation: "掌握連音、鼻音化、激音化、硬音化四大規則，就能念出九成以上的道地韓文！"
+            }
+          ]
+        },
+        unit3: {
+          title: "單元 3 小測驗：基礎生活單字",
+          questions: [
+            {
+              type: "mcq",
+              question: "在餐廳想稱讚食物「很好吃」，應該說？",
+              options: ["맛있어요", "괜찮아요", "미안해요", "비싸요"],
+              answer: 0,
+              explanation: "「맛있어요 (ma-si-sseo-yo)」是好吃；괜찮아요 是沒關係；미안해요 是抱歉。"
+            },
+            {
+              type: "mcq",
+              question: "女生稱呼自己的親哥哥或關係好的男性前輩，應該叫？",
+              options: ["오빠", "형", "언니", "누나"],
+              answer: 0,
+              explanation: "女生叫哥哥為「오빠」，男生叫哥哥為「형」；女生叫姊姊為「언니」，男生叫姊姊為「누나」。"
+            },
+            {
+              type: "fill",
+              question: "請選出「洗手間、廁所」的韓文單字：",
+              sentenceTemplate: "[ ___ ] 이 어디에 있어요?（洗手間在哪裡？）",
+              chips: ["화장실", "지하철역", "병원", "은행"],
+              answer: "화장실",
+              explanation: "「화장실」是洗手間；지하철역 是地鐵站；병원 是醫院；은행 是銀行。"
+            },
+            {
+              type: "match",
+              question: "請將韓文時間與中文意思配對：",
+              pairs: [
+                { left: "오늘", right: "今天" },
+                { left: "내일", right: "明天" },
+                { left: "어제", right: "昨天" },
+                { left: "주말", right: "週末" }
+              ],
+              explanation: "오늘(今天)、내일(明天)、어제(昨天)、주말(週末) 是日常對話超高頻時間詞。"
+            }
+          ]
+        },
+        unit4: {
+          title: "單元 4 小測驗：實用情境句型",
+          questions: [
+            {
+              type: "mcq",
+              question: "在商店看到喜歡的衣服想問「這個多少錢？」，要怎麼說？",
+              options: ["이거 얼마예요?", "메뉴판 좀 주세요.", "계산해 주세요.", "입어 봐도 돼요?"],
+              answer: 0,
+              explanation: "「이거 얼마예요?」意思是「這個多少錢？」；「입어 봐도 돼요?」是可以試穿嗎？"
+            },
+            {
+              type: "mcq",
+              question: "朋友準備要回家離開了，留下的你應該對他說哪一句道別？",
+              options: ["안녕히 가세요.", "안녕히 계세요.", "잘 먹겠습니다.", "어서 오세요."],
+              answer: 0,
+              explanation: "對「離開的人」說「안녕히 가세요（請平安地走）」；對「留下來的人」才說「안녕히 계세요」。"
+            },
+            {
+              type: "fill",
+              question: "完成餐廳點餐句子：「請給我一份拌飯。」",
+              sentenceTemplate: "비빔밥 하나 [ ___ ].",
+              chips: ["주세요", "먹어요", "가요", "있어요"],
+              answer: "주세요",
+              explanation: "「名詞 + 주세요」是點餐與購物萬用句型，表示「請給我…」。"
+            },
+            {
+              type: "match",
+              question: "請配對情境與最合適的韓文句子：",
+              pairs: [
+                { left: "結帳買單時", right: "계산해 주세요." },
+                { left: "請服務生給菜單", right: "메뉴판 좀 주세요." },
+                { left: "借過或問路開場", right: "실례합니다." },
+                { left: "初次見面問候", right: "만나서 반갑습니다." }
+              ],
+              explanation: "熟記這四句旅遊生存金句，在韓國餐廳與街頭都能輕鬆溝通！"
+            }
+          ]
+        },
+        unit5: {
+          title: "單元 5 小測驗：基礎文法與助詞",
+          questions: [
+            {
+              type: "mcq",
+              question: "「저는 대만 사람( ___ ).」空格中應該填入哪個肯定句尾？",
+              options: ["이에요", "예요", "을", "를"],
+              answer: 0,
+              explanation: "「사람（人）」有收音「ㅁ」，因此要接「이에요」，合起來念作 [사라미에요]。"
+            },
+            {
+              type: "mcq",
+              question: "「커피( ___ ) 마셔요.（喝咖啡）」中，受格助詞應該用哪一個？",
+              options: ["를", "을", "은", "이"],
+              answer: 0,
+              explanation: "「커피（咖啡）」最後一個字「피」沒有收音，因此受格助詞接「를」。"
+            },
+            {
+              type: "fill",
+              question: "選出正確的主格助詞：「김치( ___ ) 맛있어요.（泡菜很好吃）」",
+              sentenceTemplate: "김치[ ___ ] 맛있어요.",
+              chips: ["가", "이", "은", "을"],
+              answer: "가",
+              explanation: "「김치」的「치」沒有收音，搭配形容詞 맛있어요 時主格助詞用「가」。"
+            },
+            {
+              type: "match",
+              question: "請配對助詞與其使用規則：",
+              pairs: [
+                { left: "은 / 는", right: "主題助詞（有收音 은 / 無收音 는）" },
+                { left: "이 / 가", right: "主格助詞（有收音 이 / 無收音 가）" },
+                { left: "을 / 를", right: "受格助詞（有收音 을 / 無收音 를）" },
+                { left: "-이에요 / -예요", right: "名詞「是…」（有收音 이에요 / 無收音 예요）" }
+              ],
+              explanation: "分辨韓文助詞的核心口訣：先看前面名詞「有沒有收音」！有收音選左邊（은/이/을/이에요），沒收音選右邊（는/가/를/예요）。"
+            }
+          ]
+        },
+        reading: {
+          title: "閱讀理解測驗（根據短對話內容作答）",
+          questions: [
+            {
+              type: "mcq",
+              question: "在《對話 1》中，智英（지영）是哪裡人？",
+              options: ["台灣人 (대만 사람)", "韓國人 (한국 사람)", "日本人 (일본 사람)", "美國人 (미국 사람)"],
+              answer: 0,
+              explanation: "敏洙問「지영 씨는 대만 사람이에요?」，智英回答「네, 맞아요.（是的，沒錯）」。"
+            },
+            {
+              type: "mcq",
+              question: "在《對話 2》中，顧客點了什麼飲料？總共多少錢？",
+              options: ["一杯冰美式咖啡，4,500 韓元", "兩杯熱拿鐵，5,400 韓元", "一杯牛奶，3,000 韓元", "一杯綠茶，4,000 韓元"],
+              answer: 0,
+              explanation: "顧客說「아이스 아메리카노 한 잔 주세요」，店員回覆「사천오백 원입니다（4,500韓元）」。"
+            },
+            {
+              type: "mcq",
+              question: "在《對話 3》中，地鐵站（지하철역）的位置與距離如何？",
+              options: ["在銀行旁邊，走路 3 分鐘就到", "在學校對面，需要搭公車 30 分鐘", "在醫院後面，非常遠", "在咖啡廳樓上，走路 10 分鐘"],
+              answer: 0,
+              explanation: "路人回答「저기 은행 옆에 있어요... 걸어서 삼 분 걸려요（在銀行旁邊，走路三分鐘）」。"
+            }
+          ]
+        }
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 第二部分：應用程式狀態與 localStorage 進度管理
+     * ============================================================================
+     */
+    const STORAGE_KEY = "hangul_first_step_progress_v1";
+
+    const defaultProgress = {
+      masteredVocab: [],       // 已記住的單字 ID 陣列
+      reviewVocab: [],         // 標記需複習的單字 ID 陣列
+      quizScores: {},          // 各單元測驗最高分，例如 { unit1: 100, unit2: 75 }
+      completedUnits: [],      // 已完成的單元 ID
+      streakDays: 1,           // 連續學習天數
+      lastStudyDate: null,     // 上次學習日期 (YYYY-MM-DD)
+      theme: "light"           // 佈景主題 light / dark
+    };
+
+    let appState = {
+      currentTab: "home",
+      speechRate: 1.0,         // 1.0 (正常) 或 0.65 (慢速)
+      progress: loadProgress(),
+      // 各分頁子狀態
+      hangulFilter: "all",
+      vocabCategory: "全部",
+      vocabViewMode: "list",   // list 或 flashcard
+      flashcardIndex: 0,
+      flashcardFlipped: false,
+      flashcardOnlyReview: false,
+      sentenceCategory: "全部",
+      showDialogueZh: true,
+      selectedToken: null,
+      // 聽力測驗狀態
+      listeningQuiz: {
+        mode: "meaning",       // meaning (聽音選中文) 或 hangul (聽音選韓文)
+        currentQ: null,
+        selectedOption: null,
+        score: 0,
+        total: 0
+      },
+      // 口說練習狀態
+      speaking: {
+        index: 0,
+        isRecording: false,
+        recognizedText: "",
+        score: null,
+        feedback: "",
+        selfEvalMode: false,
+        selfRatings: {}
+      },
+      // 測驗狀態
+      activeQuizKey: "unit1",
+      quizAnswers: {},
+      quizSubmitted: false,
+      matchSelection: { left: null, matchedPairs: [] },
+      // 字母配對小遊戲狀態
+      letterGame: {
+        cardsLeft: [],
+        cardsRight: [],
+        selectedLeft: null,
+        matched: []
+      }
+    };
+
+    // 安全讀取 localStorage
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const today = getTodayString();
+          const initial = { ...defaultProgress, lastStudyDate: today, streakDays: 1 };
+          saveProgress(initial);
+          return initial;
+        }
+        const parsed = JSON.parse(raw);
+        return updateDailyStreak({ ...defaultProgress, ...parsed });
+      } catch (err) {
+        console.warn("無法讀取 localStorage，將使用記憶體暫存進度：", err);
+        return { ...defaultProgress, lastStudyDate: getTodayString() };
+      }
+    }
+
+    // 安全寫入 localStorage
+    function saveProgress(progressObj = appState.progress) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progressObj));
+      } catch (err) {
+        console.warn("無法儲存進度至 localStorage：", err);
+      }
+    }
+
+    // 取得今日日期字串 YYYY-MM-DD
+    function getTodayString() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    // 計算並更新連續學習天數
+    function updateDailyStreak(prog) {
+      const today = getTodayString();
+      if (!prog.lastStudyDate) {
+        prog.lastStudyDate = today;
+        prog.streakDays = 1;
+        saveProgress(prog);
+        return prog;
+      }
+      if (prog.lastStudyDate === today) {
+        return prog;
+      }
+      const lastDate = new Date(prog.lastStudyDate + "T00:00:00");
+      const currDate = new Date(today + "T00:00:00");
+      const diffDays = Math.round((currDate - lastDate) / (1000 * 60 * 60 * 24));
+      if (diffDays === 1) {
+        prog.streakDays = (prog.streakDays || 0) + 1;
+      } else if (diffDays > 1) {
+        prog.streakDays = 1;
+      }
+      prog.lastStudyDate = today;
+      saveProgress(prog);
+      return prog;
+    }
+
+    /**
+     * ============================================================================
+     * 第三部分：語音朗讀 (TTS) 與 語音辨識 (STT) 引擎
+     * ============================================================================
+     */
+    let koreanVoice = null;
+
+    function initKoreanVoice() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      koreanVoice = voices.find(v => v.lang.toLowerCase().includes("ko-kr")) ||
+                    voices.find(v => v.lang.toLowerCase().startsWith("ko")) ||
+                    null;
+    }
+
+    if ("speechSynthesis" in window) {
+      initKoreanVoice();
+      window.speechSynthesis.onvoiceschanged = initKoreanVoice;
+    }
+
+    // 朗讀韓文文字
+    function speakKorean(text, customRate = null) {
+      if (!("speechSynthesis" in window)) {
+        showToast("您的瀏覽器不支援語音朗讀功能 (speechSynthesis)", "error");
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "ko-KR";
+        utterance.rate = customRate !== null ? customRate : appState.speechRate;
+        if (koreanVoice) {
+          utterance.voice = koreanVoice;
+        }
+        utterance.onerror = () => {
+          showToast("語音播放發生錯誤，請確認裝置音量或瀏覽器語音設定", "error");
+        };
+        window.speechSynthesis.speak(utterance);
+      } catch (e) {
+        showToast("無法啟動語音播放", "error");
+      }
+    }
+
+    // 切換正常 (1.0x) 與慢速 (0.65x)
+    function toggleSpeechRate() {
+      appState.speechRate = appState.speechRate === 1.0 ? 0.65 : 1.0;
+      const label = document.getElementById("speed-label");
+      if (label) {
+        label.textContent = appState.speechRate === 1.0 ? "正常 1.0x" : "慢速 0.65x";
+      }
+      showToast(appState.speechRate === 1.0 ? "已切換為正常語速 (1.0x)" : "已切換為慢速學習模式 (0.65x)");
+    }
+
+    // 檢查瀏覽器是否支援 SpeechRecognition
+    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let activeRecognition = null;
+
+    // 計算兩個韓文字串的相似度 (0 ~ 100%)，使用 Levenshtein 編輯距離
+    function calculateKoreanSimilarity(target, spoken) {
+      const clean = (str) => str.replace(/[\s.,!?~。，！？]/g, "").trim();
+      const s1 = clean(target);
+      const s2 = clean(spoken);
+      if (!s1 || !s2) return 0;
+      if (s1 === s2) return 100;
+
+      const len1 = s1.length;
+      const len2 = s2.length;
+      const dp = Array.from({ length: len1 + 1 }, () => Array(len2 + 1).fill(0));
+
+      for (let i = 0; i <= len1; i++) dp[i][0] = i;
+      for (let j = 0; j <= len2; j++) dp[0][j] = j;
+
+      for (let i = 1; i <= len1; i++) {
+        for (let j = 1; j <= len2; j++) {
+          const cost = s1[i - 1] === s2[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(
+            dp[i - 1][j] + 1,
+            dp[i][j - 1] + 1,
+            dp[i - 1][j - 1] + cost
+          );
+        }
+      }
+      const distance = dp[len1][len2];
+      const maxLen = Math.max(len1, len2);
+      return Math.max(0, Math.round(((maxLen - distance) / maxLen) * 100));
+    }
+
+    // 開始口說錄音辨識
+    function startSpeakingRecognition() {
+      const targetSentence = KOREAN_DATA.sentences[appState.speaking.index];
+      if (!SpeechRecognitionAPI) {
+        appState.speaking.selfEvalMode = true;
+        renderApp();
+        return;
+      }
+
+      if (appState.speaking.isRecording && activeRecognition) {
+        activeRecognition.stop();
+        return;
+      }
+
+      try {
+        const recognition = new SpeechRecognitionAPI();
+        recognition.lang = "ko-KR";
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+        activeRecognition = recognition;
+
+        appState.speaking.isRecording = true;
+        appState.speaking.recognizedText = "";
+        appState.speaking.score = null;
+        renderApp();
+
+        recognition.onresult = (event) => {
+          const transcript = event.results[0][0].transcript;
+          const score = calculateKoreanSimilarity(targetSentence.ko, transcript);
+          let feedback = "";
+          if (score >= 85) {
+            feedback = "太棒了！發音非常標準流利，繼續保持！🎉";
+          } else if (score >= 60) {
+            feedback = "很不錯喔！大部分音節都正確，可以再聽一次示範並注意尾音。👍";
+          } else {
+            feedback = "加油！試著切換成「慢速 0.65x」聽清楚每個音節再念一次看看。💪";
+          }
+          appState.speaking.recognizedText = transcript;
+          appState.speaking.score = score;
+          appState.speaking.feedback = feedback;
+          appState.speaking.isRecording = false;
+          renderApp();
+        };
+
+        recognition.onerror = (event) => {
+          appState.speaking.isRecording = false;
+          if (event.error === "not-allowed") {
+            showToast("麥克風權限被拒絕，已為您切換為自我評分模式", "error");
+            appState.speaking.selfEvalMode = true;
+          } else {
+            showToast("沒有偵測到清晰語音，請再試一次或使用自我評分模式", "error");
+          }
+          renderApp();
+        };
+
+        recognition.onend = () => {
+          appState.speaking.isRecording = false;
+          renderApp();
+        };
+
+        recognition.start();
+      } catch (err) {
+        appState.speaking.isRecording = false;
+        appState.speaking.selfEvalMode = true;
+        renderApp();
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 第四部分：介面工具（主題切換、Toast 提示、自訂確認視窗、進度計算）
+     * ============================================================================
+     */
+    function applyTheme(theme) {
+      const htmlEl = document.documentElement;
+      const iconEl = document.getElementById("theme-icon");
+      if (theme === "dark") {
+        htmlEl.classList.add("dark");
+        if (iconEl) iconEl.textContent = "☀️";
+      } else {
+        htmlEl.classList.remove("dark");
+        if (iconEl) iconEl.textContent = "🌙";
+      }
+    }
+
+    function toggleTheme() {
+      const nextTheme = appState.progress.theme === "dark" ? "light" : "dark";
+      appState.progress.theme = nextTheme;
+      saveProgress();
+      applyTheme(nextTheme);
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+      const toast = document.createElement("div");
+      const bgClass = type === "error"
+        ? "bg-rose-600 text-white"
+        : "bg-slate-800 dark:bg-indigo-600 text-white";
+      toast.className = `${bgClass} px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium transition-all duration-300 transform translate-y-0 opacity-100`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(-8px)";
+        setTimeout(() => toast.remove(), 300);
+      }, 2600);
+    }
+
+    function showConfirmModal(title, message, onConfirm) {
+      const modal = document.getElementById("modal-container");
+      modal.innerHTML = `
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700">
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">${title}</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 mb-6 leading-relaxed">${message}</p>
+          <div class="flex justify-end gap-2">
+            <button id="modal-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200">
+              取消
+            </button>
+            <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white">
+              確定清除
+            </button>
+          </div>
+        </div>
+      `;
+      modal.classList.remove("hidden");
+      document.getElementById("modal-cancel-btn").onclick = () => modal.classList.add("hidden");
+      document.getElementById("modal-confirm-btn").onclick = () => {
+        modal.classList.add("hidden");
+        onConfirm();
+      };
+    }
+
+    // 計算整體學習進度百分比
+    function calculateOverallProgress() {
+      const totalVocab = KOREAN_DATA.vocabulary.length; // 100
+      const masteredCount = appState.progress.masteredVocab.length;
+      const vocabRatio = Math.min(1, masteredCount / totalVocab);
+
+      const quizKeys = ["unit1", "unit2", "unit3", "unit4", "unit5", "reading"];
+      const passedQuizzes = quizKeys.filter(k => (appState.progress.quizScores[k] || 0) >= 60).length;
+      const quizRatio = passedQuizzes / quizKeys.length;
+
+      // 權重：單字熟練度佔 50%，6 項測驗通過佔 50%
+      const percent = Math.round((vocabRatio * 0.5 + quizRatio * 0.5) * 100);
+      return { percent, masteredCount, totalVocab, passedQuizzes, totalQuizzes: quizKeys.length };
+    }
+
+    /**
+     * ============================================================================
+     * 第五部分：導覽與各分頁視圖渲染
+     * ============================================================================
+     */
+    const NAV_ITEMS = [
+      { id: "home", label: "首頁", icon: "🏠" },
+      { id: "letters", label: "字母", icon: "🔤" },
+      { id: "vocab", label: "單字", icon: "🗂️" },
+      { id: "sentences", label: "句型", icon: "💬" },
+      { id: "listening", label: "聽力", icon: "🎧" },
+      { id: "speaking", label: "口說", icon: "🎙️" },
+      { id: "quiz", label: "測驗", icon: "✍️" }
+    ];
+
+    function renderNavigation() {
+      const desktopNav = document.getElementById("desktop-nav");
+      const mobileNav = document.getElementById("mobile-nav");
+
+      desktopNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = appState.currentTab === item.id;
+        return `
+          <button onclick="navigateTo('${item.id}')"
+            class="px-3.5 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-1.5 ${
+              active
+                ? "bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm"
+                : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+            }">
+            <span>${item.icon}</span>
+            <span>${item.label}</span>
+          </button>
+        `;
+      }).join("");
+
+      mobileNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = appState.currentTab === item.id;
+        return `
+          <button onclick="navigateTo('${item.id}')"
+            class="flex flex-col items-center justify-center py-1 px-1.5 rounded-xl flex-1 transition ${
+              active
+                ? "text-indigo-600 dark:text-indigo-400 bg-indigo-50/80 dark:bg-indigo-950/60 font-bold"
+                : "text-slate-500 dark:text-slate-400"
+            }">
+            <span class="text-lg leading-none mb-0.5">${item.icon}</span>
+            <span class="text-[11px]">${item.label}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function navigateTo(tabId, subOption = null) {
+      appState.currentTab = tabId;
+      if (tabId === "quiz" && subOption) {
+        appState.activeQuizKey = subOption;
+        appState.quizAnswers = {};
+        appState.quizSubmitted = false;
+        appState.matchSelection = { left: null, matchedPairs: [] };
+      }
+      if (tabId === "listening" && !appState.listeningQuiz.currentQ) {
+        generateListeningQuestion();
+      }
+      if (tabId === "letters" && appState.letterGame.cardsLeft.length === 0) {
+        initLetterMatchingGame();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      renderApp();
+    }
+
+    function renderApp() {
+      renderNavigation();
+      const main = document.getElementById("app-content");
+      switch (appState.currentTab) {
+        case "home":
+          main.innerHTML = renderHomeView();
+          break;
+        case "letters":
+          main.innerHTML = renderLettersView();
+          break;
+        case "vocab":
+          main.innerHTML = renderVocabView();
+          break;
+        case "sentences":
+          main.innerHTML = renderSentencesAndReadingView();
+          break;
+        case "listening":
+          main.innerHTML = renderListeningView();
+          break;
+        case "speaking":
+          main.innerHTML = renderSpeakingView();
+          break;
+        case "quiz":
+          main.innerHTML = renderQuizView();
+          break;
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // 1. 首頁視圖 (Home)
+    // --------------------------------------------------------------------------
+    function renderHomeView() {
+      const stats = calculateOverallProgress();
+      const units = [
+        { num: "單元 1", title: "韓文字母 40 音", desc: "基本母音、複合母音、子音與雙子音，附諧音與發音示範", tab: "letters", quiz: "unit1", color: "indigo" },
+        { num: "單元 2", title: "基礎發音規則", desc: "收音（받침）7代表音、連音化、鼻音化、激音與硬音化", tab: "letters", quiz: "unit2", color: "sky" },
+        { num: "單元 3", title: "基礎生活單字 100 詞", desc: "問候、數字、家人、飲食、日常用品與時間，支援翻面閃卡", tab: "vocab", quiz: "unit3", color: "emerald" },
+        { num: "單元 4", title: "基礎實用句型 30 句", desc: "自我介紹、日常問候、餐廳點餐、交通問路與商店購物", tab: "sentences", quiz: "unit4", color: "amber" },
+        { num: "單元 5", title: "基礎文法與短對話閱讀", desc: "은/는、이/가、을/를、-이에요/예요、敬語詞尾與點擊查詞對話", tab: "sentences", quiz: "unit5", color: "rose" }
+      ];
+
+      return `
+        <div class="space-y-6">
+          <!-- 歡迎橫幅與學習進度儀表板 -->
+          <section class="bg-gradient-to-br from-indigo-600 via-indigo-700 to-purple-700 rounded-3xl p-6 sm:p-8 text-white shadow-lg">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div class="space-y-2 max-w-xl">
+                <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-medium tracking-wide">
+                  零基礎友善 • 繁體中文全解析
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-bold leading-snug">
+                  歡迎來到韓文學習之旅！<br/>
+                  <span class="font-kr font-normal text-indigo-100 text-lg sm:text-xl">함께 한국어를 배워요!</span>
+                </h2>
+                <p class="text-indigo-100 text-sm sm:text-base">
+                  從 40 音字母拼讀開始，透過聽力、口說跟讀、單字閃卡與短對話，一步步建立韓文基礎。
+                </p>
+              </div>
+
+              <!-- 進度統計卡片 -->
+              <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 min-w-[260px] sm:min-w-[300px]">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-sm font-medium text-indigo-100">整體學習進度</span>
+                  <span class="text-2xl font-bold">${stats.percent}%</span>
+                </div>
+                <div class="w-full h-3 bg-black/25 rounded-full overflow-hidden mb-4">
+                  <div class="h-full bg-emerald-400 rounded-full transition-all duration-500" style="width: ${stats.percent}%"></div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center pt-1 border-t border-white/15">
+                  <div>
+                    <div class="text-lg font-bold">🔥 ${appState.progress.streakDays} 天</div>
+                    <div class="text-[11px] text-indigo-200">連續學習</div>
+                  </div>
+                  <div>
+                    <div class="text-lg font-bold">${stats.masteredCount}/${stats.totalVocab}</div>
+                    <div class="text-[11px] text-indigo-200">已記住單字</div>
+                  </div>
+                  <div>
+                    <div class="text-lg font-bold">${stats.passedQuizzes}/${stats.totalQuizzes}</div>
+                    <div class="text-[11px] text-indigo-200">通過測驗</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 五大循序漸進學習單元 -->
+          <section>
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">📚 五大學習單元（由淺到深）</h3>
+              <span class="text-xs text-slate-500 dark:text-slate-400">點擊卡片進入學習</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${units.map(u => {
+                const score = appState.progress.quizScores[u.quiz];
+                const passed = score !== undefined && score >= 60;
+                return `
+                  <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                      <div class="flex items-center justify-between mb-3">
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                          ${u.num}
+                        </span>
+                        ${score !== undefined
+                          ? `<span class="text-xs font-semibold px-2.5 py-1 rounded-full ${passed ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" : "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"}">
+                              測驗最高 ${score} 分
+                            </span>`
+                          : `<span class="text-xs text-slate-400">尚未測驗</span>`
+                        }
+                      </div>
+                      <h4 class="font-bold text-lg text-slate-900 dark:text-white mb-1.5">${u.title}</h4>
+                      <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">${u.desc}</p>
+                    </div>
+                    <div class="flex items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-700">
+                      <button onclick="navigateTo('${u.tab}')"
+                        class="flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition">
+                        開始學習
+                      </button>
+                      <button onclick="navigateTo('quiz', '${u.quiz}')"
+                        class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-sm font-medium transition">
+                        小測驗
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </section>
+
+          <!-- 聽說讀寫互動練習捷徑 -->
+          <section>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-4">🎯 聽・說・讀・寫 互動練習室</h3>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              <button onclick="navigateTo('listening')" class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-left transition shadow-sm">
+                <div class="text-2xl mb-2">🎧</div>
+                <div class="font-bold text-slate-900 dark:text-white">聽力訓練</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">韓語發音聽辨四選一</div>
+              </button>
+              <button onclick="navigateTo('speaking')" class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-left transition shadow-sm">
+                <div class="text-2xl mb-2">🎙️</div>
+                <div class="font-bold text-slate-900 dark:text-white">口說跟讀</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">語音辨識比對與評分</div>
+              </button>
+              <button onclick="navigateTo('vocab'); appState.vocabViewMode='flashcard'; renderApp();" class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-left transition shadow-sm">
+                <div class="text-2xl mb-2">🃏</div>
+                <div class="font-bold text-slate-900 dark:text-white">單字閃卡</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">翻面記憶與複習標記</div>
+              </button>
+              <button onclick="navigateTo('sentences')" class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-left transition shadow-sm">
+                <div class="text-2xl mb-2">📖</div>
+                <div class="font-bold text-slate-900 dark:text-white">短對話閱讀</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">點擊單字即時看解析</div>
+              </button>
+            </div>
+          </section>
+
+          <!-- 重設進度按鈕 -->
+          <div class="pt-4 flex justify-end">
+            <button onclick="confirmResetProgress()" class="text-xs text-slate-400 hover:text-rose-500 underline transition">
+              重設所有學習進度與成績
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function confirmResetProgress() {
+      showConfirmModal(
+        "確定要重設學習進度嗎？",
+        "這將會清除您所有的已記住單字標記與單元測驗分數，且無法復原。",
+        () => {
+          appState.progress = { ...defaultProgress, lastStudyDate: getTodayString(), theme: appState.progress.theme };
+          saveProgress();
+          showToast("已重設所有學習進度");
+          renderApp();
+        }
+      );
+    }
+
+    // --------------------------------------------------------------------------
+    // 2. 單元 1（韓文字母 40 音）+ 單元 2（發音規則）+ 字母配對遊戲
+    // --------------------------------------------------------------------------
+    function renderLettersView() {
+      const filters = [
+        { id: "all", label: "全部 40 音" },
+        { id: "basic_vowel", label: "基本母音 (10)" },
+        { id: "compound_vowel", label: "複合母音 (11)" },
+        { id: "basic_consonant", label: "基本子音 (14)" },
+        { id: "double_consonant", label: "雙子音 (5)" }
+      ];
+
+      const filteredHangul = appState.hangulFilter === "all"
+        ? KOREAN_DATA.hangul
+        : KOREAN_DATA.hangul.filter(h => h.type === appState.hangulFilter);
+
+      return `
+        <div class="space-y-8">
+          <!-- 單元 1 標題與分類篩選 -->
+          <section class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase">Unit 1 & Unit 2</span>
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white">韓文字母 40 音與基礎發音規則</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">點擊任意字母卡片或範例單字，即可聆聽標準韓語發音。</p>
+              </div>
+              <button onclick="navigateTo('quiz', 'unit1')"
+                class="self-start sm:self-auto px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium shadow-sm transition">
+                ✍️ 單元 1 字母小測驗
+              </button>
+            </div>
+
+            <!-- 篩選標籤列 -->
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+              ${filters.map(f => `
+                <button onclick="appState.hangulFilter='${f.id}'; renderApp();"
+                  class="px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition ${
+                    appState.hangulFilter === f.id
+                      ? "bg-indigo-600 text-white shadow-sm"
+                      : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700"
+                  }">
+                  ${f.label}
+                </button>
+              `).join("")}
+            </div>
+
+            <!-- 40 音卡片網格 -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
+              ${filteredHangul.map(item => `
+                <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 shadow-sm hover:border-indigo-400 transition flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-start justify-between">
+                      <button onclick="speakKorean('${item.exampleKo}')" title="點擊朗讀字母與範例"
+                        class="font-kr text-4xl sm:text-5xl font-bold text-indigo-600 dark:text-indigo-400 hover:scale-105 transition">
+                        ${item.char}
+                      </button>
+                      <button onclick="speakKorean('${item.exampleKo}')" aria-label="播放發音"
+                        class="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-100 transition">
+                        🔊
+                      </button>
+                    </div>
+                    <div class="mt-2 font-bold text-sm text-slate-800 dark:text-slate-100">${item.roman}</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">${item.hint}</div>
+                  </div>
+
+                  <!-- 範例單字 -->
+                  <button onclick="speakKorean('${item.exampleKo}')"
+                    class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-700 text-left w-full group">
+                    <div class="text-[11px] text-slate-400">範例單字</div>
+                    <div class="flex items-center justify-between mt-0.5">
+                      <span class="font-kr font-bold text-base text-slate-900 dark:text-white group-hover:text-indigo-600">
+                        ${item.exampleKo}
+                      </span>
+                      <span class="text-xs text-slate-600 dark:text-slate-300">${item.exampleZh}</span>
+                    </div>
+                  </button>
+                </div>
+              `).join("")}
+            </div>
+          </section>
+
+          <!-- 互動小遊戲：字母配對練習 (讀 Reading) -->
+          <section class="bg-white dark:bg-slate-800 rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-slate-700 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white">🧩 字母配對練習</h3>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">先點選左邊的韓文字母，再點選右邊對應的發音提示！</p>
+              </div>
+              <button onclick="initLetterMatchingGame(); renderApp();"
+                class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200">
+                🔄 換一組字母
+              </button>
+            </div>
+            ${renderLetterMatchingBoard()}
+          </section>
+
+          <!-- 單元 2：基礎發音規則 -->
+          <section class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-bold text-sky-600 dark:text-sky-400 uppercase">Unit 2</span>
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white">基礎發音規則（收音・連音・變音）</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">學會這 5 個規則，就能正確拼讀出大部分的韓文單字與句子。</p>
+              </div>
+              <button onclick="navigateTo('quiz', 'unit2')"
+                class="self-start sm:self-auto px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-medium shadow-sm transition">
+                ✍️ 單元 2 發音小測驗
+              </button>
+            </div>
+
+            <div class="space-y-4">
+              ${KOREAN_DATA.pronunciationRules.map(rule => `
+                <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-700 shadow-sm">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2">
+                      <h3 class="font-bold text-lg text-slate-900 dark:text-white">${rule.title}</h3>
+                      <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300">
+                        ${rule.badge}
+                      </span>
+                    </div>
+                    <button onclick="speakKorean('${rule.audioSample}')"
+                      class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 text-xs font-medium flex items-center gap-1.5 transition">
+                      <span>🔊</span>
+                      <span>聆聽例詞示範</span>
+                    </button>
+                  </div>
+                  <p class="text-sm text-slate-600 dark:text-slate-300 mb-4 leading-relaxed">${rule.summary}</p>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    ${rule.points.map(pt => `
+                      <div class="bg-slate-50 dark:bg-slate-900/60 rounded-xl p-3.5 border border-slate-100 dark:border-slate-700/80">
+                        <div class="font-bold text-sm text-indigo-600 dark:text-indigo-400">${pt.group}</div>
+                        <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${pt.desc}</div>
+                        <div class="font-kr text-sm font-medium text-slate-800 dark:text-slate-200 mt-1.5">${pt.example}</div>
+                      </div>
+                    `).join("")}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // 字母配對遊戲邏輯
+    function initLetterMatchingGame() {
+      const shuffled = [...KOREAN_DATA.hangul].sort(() => Math.random() - 0.5).slice(0, 6);
+      appState.letterGame = {
+        cardsLeft: shuffled.map(x => ({ char: x.char, exampleKo: x.exampleKo })),
+        cardsRight: [...shuffled].sort(() => Math.random() - 0.5).map(x => ({ char: x.char, label: `${x.roman}｜${x.hint.split("（")[0]}` })),
+        selectedLeft: null,
+        matched: []
+      };
+    }
+
+    function handleLetterMatchClick(side, char) {
+      const game = appState.letterGame;
+      if (game.matched.includes(char)) return;
+
+      if (side === "left") {
+        game.selectedLeft = char;
+        const item = KOREAN_DATA.hangul.find(h => h.char === char);
+        if (item) speakKorean(item.exampleKo);
+      } else if (side === "right") {
+        if (!game.selectedLeft) {
+          showToast("請先點選左邊的韓文字母！");
+          return;
+        }
+        if (game.selectedLeft === char) {
+          game.matched.push(char);
+          game.selectedLeft = null;
+          if (game.matched.length === game.cardsLeft.length) {
+            showToast("🎉 太棒了！全部配對成功！");
+          }
+        } else {
+          showToast("再試一次，這個發音不太對喔！", "error");
+          game.selectedLeft = null;
+        }
+      }
+      renderApp();
+    }
+
+    function renderLetterMatchingBoard() {
+      const game = appState.letterGame;
+      return `
+        <div class="grid grid-cols-2 gap-3 sm:gap-6">
+          <div class="space-y-2">
+            ${game.cardsLeft.map(c => {
+              const isMatched = game.matched.includes(c.char);
+              const isSelected = game.selectedLeft === c.char;
+              return `
+                <button onclick="handleLetterMatchClick('left', '${c.char}')" ${isMatched ? "disabled" : ""}
+                  class="w-full py-3 px-4 rounded-xl font-kr text-2xl font-bold border text-center transition ${
+                    isMatched
+                      ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-600 opacity-60"
+                      : isSelected
+                        ? "bg-indigo-600 text-white border-indigo-600 shadow"
+                        : "bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-indigo-400"
+                  }">
+                  ${c.char} ${isMatched ? "✓" : ""}
+                </button>
+              `;
+            }).join("")}
+          </div>
+          <div class="space-y-2">
+            ${game.cardsRight.map(c => {
+              const isMatched = game.matched.includes(c.char);
+              return `
+                <button onclick="handleLetterMatchClick('right', '${c.char}')" ${isMatched ? "disabled" : ""}
+                  class="w-full py-3.5 px-3 rounded-xl text-xs sm:text-sm font-medium border text-center transition ${
+                    isMatched
+                      ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-600 opacity-60"
+                      : "bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-indigo-400"
+                  }">
+                  ${c.label}
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    // --------------------------------------------------------------------------
+    // 3. 單元 3：基礎單字 (100 詞) + 單字閃卡模式 (Reading)
+    // --------------------------------------------------------------------------
+    function renderVocabView() {
+      const categories = ["全部", "問候與禮貌", "數字與金額", "家人與稱謂", "飲食與餐廳", "日常用品與場所", "時間與星期"];
+      let filtered = appState.vocabCategory === "全部"
+        ? KOREAN_DATA.vocabulary
+        : KOREAN_DATA.vocabulary.filter(v => v.category === appState.vocabCategory);
+
+      if (appState.flashcardOnlyReview) {
+        filtered = filtered.filter(v => !appState.progress.masteredVocab.includes(v.id));
+      }
+
+      return `
+        <div class="space-y-6">
+          <!-- 標題與模式切換 -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase">Unit 3 • 100 Essential Words</span>
+              <h2 class="text-2xl font-bold text-slate-900 dark:text-white">基礎生活單字與記憶閃卡</h2>
+              <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">
+                已記住 <strong class="text-emerald-600 dark:text-emerald-400">${appState.progress.masteredVocab.length}</strong> / ${KOREAN_DATA.vocabulary.length} 個單字
+              </p>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <div class="bg-slate-200 dark:bg-slate-800 p-1 rounded-xl flex">
+                <button onclick="appState.vocabViewMode='list'; renderApp();"
+                  class="px-3 py-1.5 rounded-lg text-sm font-medium transition ${
+                    appState.vocabViewMode === "list"
+                      ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm"
+                      : "text-slate-600 dark:text-slate-400"
+                  }">
+                  📋 單字列表
+                </button>
+                <button onclick="appState.vocabViewMode='flashcard'; appState.flashcardIndex=0; appState.flashcardFlipped=false; renderApp();"
+                  class="px-3 py-1.5 rounded-lg text-sm font-medium transition ${
+                    appState.vocabViewMode === "flashcard"
+                      ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm"
+                      : "text-slate-600 dark:text-slate-400"
+                  }">
+                  🃏 單字閃卡
+                </button>
+              </div>
+              <button onclick="navigateTo('quiz', 'unit3')"
+                class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium shadow-sm transition">
+                ✍️ 小測驗
+              </button>
+            </div>
+          </div>
+
+          <!-- 主題分類篩選列 -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+              ${categories.map(cat => `
+                <button onclick="appState.vocabCategory='${cat}'; appState.flashcardIndex=0; appState.flashcardFlipped=false; renderApp();"
+                  class="px-3.5 py-1.5 rounded-xl text-sm font-medium whitespace-nowrap transition ${
+                    appState.vocabCategory === cat
+                      ? "bg-emerald-600 text-white shadow-sm"
+                      : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+                  }">
+                  ${cat}
+                </button>
+              `).join("")}
+            </div>
+
+            <label class="flex items-center gap-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+              <input type="checkbox" ${appState.flashcardOnlyReview ? "checked" : ""}
+                onchange="appState.flashcardOnlyReview=this.checked; appState.flashcardIndex=0; renderApp();"
+                class="rounded text-indigo-600 focus:ring-indigo-500" />
+              <span>僅顯示尚未記住／需複習</span>
+            </label>
+          </div>
+
+          ${appState.vocabViewMode === "flashcard"
+            ? renderFlashcardDeck(filtered)
+            : renderVocabList(filtered)
+          }
+        </div>
+      `;
+    }
+
+    function toggleVocabMastered(id, status) {
+      const prog = appState.progress;
+      if (status === "mastered") {
+        if (!prog.masteredVocab.includes(id)) prog.masteredVocab.push(id);
+        prog.reviewVocab = prog.reviewVocab.filter(x => x !== id);
+        showToast("已標記為「已記住 ✓」");
+      } else {
+        prog.masteredVocab = prog.masteredVocab.filter(x => x !== id);
+        if (!prog.reviewVocab.includes(id)) prog.reviewVocab.push(id);
+        showToast("已標記為「需複習 ↻」");
+      }
+      saveProgress();
+      renderApp();
+    }
+
+    function renderVocabList(words) {
+      if (words.length === 0) {
+        return `<div class="bg-white dark:bg-slate-800 rounded-2xl p-10 text-center text-slate-500">太厲害了！這個分類的單字都已經記住了 🎉</div>`;
+      }
+      return `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          ${words.map(w => {
+            const isMastered = appState.progress.masteredVocab.includes(w.id);
+            const isReview = appState.progress.reviewVocab.includes(w.id);
+            return `
+              <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border ${isMastered ? "border-emerald-300 dark:border-emerald-800" : "border-slate-200 dark:border-slate-700"} shadow-sm flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                      ${w.category}
+                    </span>
+                    <button onclick="speakKorean('${w.ko}')"
+                      class="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-100 transition">
+                      🔊
+                    </button>
+                  </div>
+                  <div class="mt-2 font-kr text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">${w.ko}</div>
+                  <div class="text-xs text-indigo-600 dark:text-indigo-400 font-medium mt-1">${w.roman}（諧音：${w.hint}）</div>
+                  <div class="text-base font-bold text-slate-700 dark:text-slate-200 mt-2">${w.zh}</div>
+                </div>
+
+                <div class="flex items-center gap-2 mt-4 pt-3 border-t border-slate-100 dark:border-slate-700">
+                  <button onclick="toggleVocabMastered('${w.id}', 'mastered')"
+                    class="flex-1 py-1.5 rounded-lg text-xs font-medium transition ${
+                      isMastered
+                        ? "bg-emerald-600 text-white"
+                        : "bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 hover:text-emerald-700"
+                    }">
+                    ${isMastered ? "✓ 已記住" : "標記已記住"}
+                  </button>
+                  <button onclick="toggleVocabMastered('${w.id}', 'review')"
+                    class="flex-1 py-1.5 rounded-lg text-xs font-medium transition ${
+                      isReview && !isMastered
+                        ? "bg-amber-500 text-white"
+                        : "bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-amber-50 hover:text-amber-700"
+                    }">
+                    ↻ 需複習
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function renderFlashcardDeck(words) {
+      if (words.length === 0) {
+        return `<div class="bg-white dark:bg-slate-800 rounded-2xl p-10 text-center text-slate-500">目前沒有符合篩選條件的閃卡！</div>`;
+      }
+      if (appState.flashcardIndex >= words.length) appState.flashcardIndex = 0;
+      const card = words[appState.flashcardIndex];
+      const isMastered = appState.progress.masteredVocab.includes(card.id);
+
+      return `
+        <div class="max-w-lg mx-auto space-y-5 py-2">
+          <div class="flex items-center justify-between text-sm text-slate-500 dark:text-slate-400">
+            <span>卡片進度：<strong>${appState.flashcardIndex + 1}</strong> / ${words.length}</span>
+            <span>點擊卡片翻面查看中文</span>
+          </div>
+
+          <!-- 3D 翻轉卡片 -->
+          <div onclick="appState.flashcardFlipped = !appState.flashcardFlipped; renderApp();"
+            class="perspective-1000 cursor-pointer select-none h-72 sm:h-80 w-full">
+            <div class="relative w-full h-full transform-style-3d ${appState.flashcardFlipped ? "rotate-y-180" : ""}">
+              <!-- 正面：韓文單字 -->
+              <div class="absolute inset-0 backface-hidden bg-white dark:bg-slate-800 rounded-3xl border-2 border-indigo-200 dark:border-indigo-900 shadow-lg p-6 flex flex-col items-center justify-center text-center">
+                <span class="px-3 py-1 rounded-full text-xs bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 mb-4">
+                  ${card.category}
+                </span>
+                <div class="font-kr text-4xl sm:text-5xl font-bold text-slate-900 dark:text-white mb-4">
+                  ${card.ko}
+                </div>
+                <button onclick="event.stopPropagation(); speakKorean('${card.ko}');"
+                  class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium flex items-center gap-1.5 shadow">
+                  <span>🔊</span>
+                  <span>聆聽發音</span>
+                </button>
+                <div class="text-xs text-slate-400 mt-5">點擊卡片任意處翻看解釋 ↻</div>
+              </div>
+
+              <!-- 背面：中文解釋與發音提示 -->
+              <div class="absolute inset-0 backface-hidden rotate-y-180 bg-indigo-600 text-white rounded-3xl shadow-lg p-6 flex flex-col items-center justify-center text-center">
+                <div class="text-sm text-indigo-200 mb-1">${card.roman}</div>
+                <div class="text-xs text-indigo-200 mb-4">中文諧音：${card.hint}</div>
+                <div class="text-2xl sm:text-3xl font-bold mb-6">${card.zh}</div>
+                <button onclick="event.stopPropagation(); speakKorean('${card.ko}');"
+                  class="px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white text-sm font-medium">
+                  🔊 再聽一次 (${card.ko})
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 標記狀態按鈕 -->
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="toggleVocabMastered('${card.id}', 'review'); nextFlashcard(${words.length});"
+              class="py-3 rounded-xl font-bold text-sm bg-amber-100 hover:bg-amber-200 text-amber-800 dark:bg-amber-950 dark:text-amber-300 transition">
+              ↻ 需複習（下一張）
+            </button>
+            <button onclick="toggleVocabMastered('${card.id}', 'mastered'); nextFlashcard(${words.length});"
+              class="py-3 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-700 text-white transition">
+              ${isMastered ? "✓ 已記住（下一張）" : "✓ 標記已記住"}
+            </button>
+          </div>
+
+          <!-- 上一張 / 下一張控制列 -->
+          <div class="flex items-center justify-between gap-3 pt-1">
+            <button onclick="prevFlashcard(${words.length})"
+              class="flex-1 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium hover:bg-slate-50">
+              ← 上一張
+            </button>
+            <button onclick="nextFlashcard(${words.length})"
+              class="flex-1 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium hover:bg-slate-50">
+              下一張 →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function prevFlashcard(len) {
+      appState.flashcardIndex = (appState.flashcardIndex - 1 + len) % len;
+      appState.flashcardFlipped = false;
+      renderApp();
+    }
+
+    function nextFlashcard(len) {
+      appState.flashcardIndex = (appState.flashcardIndex + 1) % len;
+      appState.flashcardFlipped = false;
+      renderApp();
+    }
+
+    // --------------------------------------------------------------------------
+    // 4. 單元 4（基礎句型 30 句）+ 單元 5（基礎文法）+ 短對話閱讀（點擊查詞）
+    // --------------------------------------------------------------------------
+    function renderSentencesAndReadingView() {
+      const categories = ["全部", "自我介紹", "日常問候", "餐廳點餐", "交通問路", "商店購物"];
+      const filteredSentences = appState.sentenceCategory === "全部"
+        ? KOREAN_DATA.sentences
+        : KOREAN_DATA.sentences.filter(s => s.category === appState.sentenceCategory);
+
+      return `
+        <div class="space-y-10">
+          <!-- 單元 4：基礎句型 30 句 -->
+          <section class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase">Unit 4 • 30 Practical Sentences</span>
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white">基礎實用句型 30 句</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">涵蓋自我介紹、問候、點餐、問路與購物五大生活情境。</p>
+              </div>
+              <button onclick="navigateTo('quiz', 'unit4')"
+                class="self-start sm:self-auto px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium shadow-sm transition">
+                ✍️ 單元 4 句型小測驗
+              </button>
+            </div>
+
+            <!-- 情境篩選 -->
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+              ${categories.map(cat => `
+                <button onclick="appState.sentenceCategory='${cat}'; renderApp();"
+                  class="px-3.5 py-1.5 rounded-xl text-sm font-medium whitespace-nowrap transition ${
+                    appState.sentenceCategory === cat
+                      ? "bg-amber-600 text-white shadow-sm"
+                      : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+                  }">
+                  ${cat}
+                </button>
+              `).join("")}
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              ${filteredSentences.map((s, idx) => `
+                <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 shadow-sm flex items-start justify-between gap-3">
+                  <div class="space-y-1">
+                    <span class="inline-block text-[11px] px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-medium">
+                      ${s.category}
+                    </span>
+                    <div class="font-kr text-lg sm:text-xl font-bold text-slate-900 dark:text-white pt-0.5">${s.ko}</div>
+                    <div class="text-xs text-slate-400">${s.roman}</div>
+                    <div class="text-sm font-medium text-slate-700 dark:text-slate-200 pt-1">${s.zh}</div>
+                  </div>
+                  <div class="flex flex-col gap-1.5 shrink-0">
+                    <button onclick="speakKorean('${s.ko}')" title="朗讀句子"
+                      class="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-100 transition">
+                      🔊
+                    </button>
+                    <button onclick="jumpToSpeaking('${s.id}')" title="用這句練習口說"
+                      class="p-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 text-xs">
+                      🎙️
+                    </button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </section>
+
+          <!-- 單元 5：基礎文法 -->
+          <section class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-bold text-rose-600 dark:text-rose-400 uppercase">Unit 5 • Core Grammar</span>
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white">基礎核心文法 5 大重點</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">掌握助詞與敬語結尾變化，就能自己組合出正確句子。</p>
+              </div>
+              <button onclick="navigateTo('quiz', 'unit5')"
+                class="self-start sm:self-auto px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium shadow-sm transition">
+                ✍️ 單元 5 文法小測驗
+              </button>
+            </div>
+
+            <div class="space-y-4">
+              ${KOREAN_DATA.grammar.map(g => `
+                <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-700 shadow-sm">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <h3 class="font-bold text-lg text-slate-900 dark:text-white">${g.title}</h3>
+                    <span class="px-3 py-1 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300">
+                      ${g.rule}
+                    </span>
+                  </div>
+                  <p class="text-sm text-slate-600 dark:text-slate-300 mb-4 leading-relaxed">${g.explanation}</p>
+                  <div class="space-y-2.5">
+                    ${g.examples.map(ex => `
+                      <div class="bg-slate-50 dark:bg-slate-900/60 rounded-xl p-3.5 flex items-center justify-between gap-3 border border-slate-100 dark:border-slate-700">
+                        <div>
+                          <div class="font-kr font-bold text-base sm:text-lg text-slate-900 dark:text-white">${ex.ko}</div>
+                          <div class="text-xs text-slate-400">${ex.roman}</div>
+                          <div class="text-sm text-slate-700 dark:text-slate-300 mt-0.5">${ex.zh}</div>
+                        </div>
+                        <button onclick="speakKorean('${ex.ko}')"
+                          class="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-100 shrink-0">
+                          🔊
+                        </button>
+                      </div>
+                    `).join("")}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </section>
+
+          <!-- 閱讀訓練：短對話閱讀（點擊單字可看解釋） -->
+          <section class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase">Reading Practice</span>
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white">📖 短對話閱讀（點擊單字看解釋）</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">點擊對話中的任何韓文詞彙，下方會立即顯示該單字的發音與中文意思！</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="appState.showDialogueZh = !appState.showDialogueZh; renderApp();"
+                  class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-medium">
+                  ${appState.showDialogueZh ? "🙈 隱藏中文翻譯" : "👁️ 顯示中文翻譯"}
+                </button>
+                <button onclick="navigateTo('quiz', 'reading')"
+                  class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium">
+                  ✍️ 閱讀測驗題
+                </button>
+              </div>
+            </div>
+
+            <!-- 單字解釋即時顯示欄 -->
+            <div class="sticky top-16 z-30 bg-indigo-50/95 dark:bg-indigo-950/95 backdrop-blur border border-indigo-200 dark:border-indigo-800 rounded-2xl p-4 shadow-sm">
+              ${appState.selectedToken
+                ? `<div class="flex items-center justify-between gap-3">
+                    <div>
+                      <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">單字解析</span>
+                      <div class="flex flex-wrap items-baseline gap-2 mt-0.5">
+                        <span class="font-kr text-xl font-bold text-slate-900 dark:text-white">${appState.selectedToken.word}</span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">[${appState.selectedToken.roman}]</span>
+                        <span class="text-sm font-bold text-indigo-700 dark:text-indigo-300">→ ${appState.selectedToken.meaning}</span>
+                      </div>
+                    </div>
+                    <button onclick="speakKorean('${appState.selectedToken.word}')"
+                      class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-medium shrink-0">
+                      🔊 聽發音
+                    </button>
+                  </div>`
+                : `<div class="text-sm text-indigo-700 dark:text-indigo-300 flex items-center gap-2">
+                    <span>💡</span>
+                    <span>提示：點擊下方對話中的任意韓文詞彙（底線標示），即可查看單字意思與發音！</span>
+                  </div>`
+              }
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              ${KOREAN_DATA.dialogues.map(d => `
+                <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-700">
+                      <h3 class="font-bold text-base text-slate-900 dark:text-white">${d.title}</h3>
+                      <span class="text-xs px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300">${d.level}</span>
+                    </div>
+                    <div class="space-y-4">
+                      ${d.lines.map(line => `
+                        <div class="space-y-1">
+                          <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-500 dark:text-slate-400">${line.speaker}</span>
+                            <button onclick="speakKorean('${line.ko}')" class="text-xs text-indigo-600 dark:text-indigo-400 hover:underline">
+                              🔊 朗讀整句
+                            </button>
+                          </div>
+                          <!-- 可點擊單字列 -->
+                          <div class="flex flex-wrap gap-1.5 pt-0.5">
+                            ${line.tokens.map(tok => {
+                              const isSelected = appState.selectedToken && appState.selectedToken.word === tok.word;
+                              return `
+                                <button onclick='selectDialogueToken(${JSON.stringify(tok)})'
+                                  class="font-kr text-base sm:text-lg font-medium px-1.5 py-0.5 rounded-lg border-b-2 transition ${
+                                    isSelected
+                                      ? "bg-indigo-600 text-white border-indigo-600"
+                                      : "bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white border-indigo-300 dark:border-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-950"
+                                  }">
+                                  ${tok.word}
+                                </button>
+                              `;
+                            }).join("")}
+                          </div>
+                          ${appState.showDialogueZh
+                            ? `<div class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 pl-1">${line.zh}</div>`
+                            : ""
+                          }
+                        </div>
+                      `).join("")}
+                    </div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function selectDialogueToken(tok) {
+      appState.selectedToken = tok;
+      speakKorean(tok.word);
+      renderApp();
+    }
+
+    function jumpToSpeaking(sentenceId) {
+      const idx = KOREAN_DATA.sentences.findIndex(s => s.id === sentenceId);
+      if (idx !== -1) {
+        appState.speaking.index = idx;
+        appState.speaking.recognizedText = "";
+        appState.speaking.score = null;
+      }
+      navigateTo("speaking");
+    }
+
+    // --------------------------------------------------------------------------
+    // 5. 聽力測驗視圖 (Listening)
+    // --------------------------------------------------------------------------
+    function generateListeningQuestion() {
+      // 從單字與句型池中隨機抽題
+      const pool = [
+        ...KOREAN_DATA.vocabulary.map(v => ({ ko: v.ko, zh: v.zh, roman: v.roman, type: "單字" })),
+        ...KOREAN_DATA.sentences.map(s => ({ ko: s.ko, zh: s.zh, roman: s.roman, type: "句型" }))
+      ];
+      const shuffled = [...pool].sort(() => Math.random() - 0.5);
+      const target = shuffled[0];
+      const distractors = shuffled.filter(x => x.type === target.type && x.ko !== target.ko).slice(0, 3);
+      const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+
+      appState.listeningQuiz.currentQ = {
+        target,
+        options
+      };
+      appState.listeningQuiz.selectedOption = null;
+    }
+
+    function handleListeningAnswer(idx) {
+      const lq = appState.listeningQuiz;
+      if (lq.selectedOption !== null) return;
+      lq.selectedOption = idx;
+      lq.total += 1;
+      const chosen = lq.currentQ.options[idx];
+      if (chosen.ko === lq.currentQ.target.ko) {
+        lq.score += 1;
+        showToast("🎉 答對了！");
+      } else {
+        showToast("再聽一次看看喔！", "error");
+      }
+      renderApp();
+    }
+
+    function renderListeningView() {
+      const lq = appState.listeningQuiz;
+      if (!lq.currentQ) generateListeningQuestion();
+      const q = lq.currentQ;
+
+      return `
+        <div class="max-w-2xl mx-auto space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase">Listening Training</span>
+              <h2 class="text-2xl font-bold text-slate-900 dark:text-white">🎧 韓文聽力辨識測驗</h2>
+              <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">點擊播放按鈕聆聽韓語，選出正確的中文意思或韓文文字。</p>
+            </div>
+            <div class="bg-white dark:bg-slate-800 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold">
+              答對題數：<span class="text-indigo-600 dark:text-indigo-400">${lq.score}</span> / ${lq.total}
+            </div>
+          </div>
+
+          <!-- 模式切換 -->
+          <div class="flex gap-2">
+            <button onclick="lq.mode='meaning'; generateListeningQuestion(); renderApp();"
+              class="flex-1 py-2.5 px-4 rounded-xl text-sm font-medium border transition ${
+                lq.mode === "meaning"
+                  ? "bg-indigo-600 text-white border-indigo-600"
+                  : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700"
+              }">
+              聽韓文 → 選中文意思
+            </button>
+            <button onclick="lq.mode='hangul'; generateListeningQuestion(); renderApp();"
+              class="flex-1 py-2.5 px-4 rounded-xl text-sm font-medium border transition ${
+                lq.mode === "hangul"
+                  ? "bg-indigo-600 text-white border-indigo-600"
+                  : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700"
+              }">
+              聽韓文 → 選韓文文字
+            </button>
+          </div>
+
+          <!-- 題目播放區 -->
+          <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-700 shadow-sm text-center space-y-5">
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+              題型：${q.target.type}聽辨
+            </span>
+
+            <div class="flex flex-wrap justify-center gap-3">
+              <button onclick="speakKorean('${q.target.ko}', 1.0)"
+                class="px-6 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md flex items-center gap-2 transition">
+                <span class="text-xl">🔊</span>
+                <span>正常語速播放</span>
+              </button>
+              <button onclick="speakKorean('${q.target.ko}', 0.65)"
+                class="px-5 py-4 rounded-2xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 font-bold text-base flex items-center gap-2 transition">
+                <span class="text-xl">🐢</span>
+                <span>慢速播放</span>
+              </button>
+            </div>
+
+            <!-- 4 個選項 -->
+            <div class="grid grid-cols-1 gap-3 pt-2 text-left">
+              ${q.options.map((opt, idx) => {
+                const isAnswered = lq.selectedOption !== null;
+                const isCorrect = opt.ko === q.target.ko;
+                const isChosen = lq.selectedOption === idx;
+
+                let btnStyle = "bg-slate-50 dark:bg-slate-900/70 border-slate-200 dark:border-slate-700 hover:border-indigo-400";
+                if (isAnswered) {
+                  if (isCorrect) {
+                    btnStyle = "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-800 dark:text-emerald-200 font-bold";
+                  } else if (isChosen) {
+                    btnStyle = "bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-800 dark:text-rose-200";
+                  } else {
+                    btnStyle = "bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 opacity-50";
+                  }
+                }
+
+                return `
+                  <button onclick="handleListeningAnswer(${idx})" ${isAnswered ? "disabled" : ""}
+                    class="w-full p-4 rounded-2xl border-2 transition flex items-center justify-between ${btnStyle}">
+                    <span class="${lq.mode === "hangul" ? "font-kr text-lg font-bold" : "text-base"}">
+                      ${lq.mode === "meaning" ? opt.zh : opt.ko}
+                    </span>
+                    ${isAnswered && isCorrect ? `<span>✓ 正確</span>` : ""}
+                    ${isAnswered && isChosen && !isCorrect ? `<span>✗ 錯誤</span>` : ""}
+                  </button>
+                `;
+              }).join("")}
+            </div>
+
+            <!-- 答題後顯示完整解析與下一題按鈕 -->
+            ${lq.selectedOption !== null
+              ? `<div class="pt-4 border-t border-slate-100 dark:border-slate-700 space-y-4">
+                  <div class="bg-slate-50 dark:bg-slate-900 rounded-2xl p-4 text-left">
+                    <div class="text-xs text-slate-400">正確答案完整資訊</div>
+                    <div class="font-kr text-xl font-bold text-slate-900 dark:text-white mt-0.5">${q.target.ko}</div>
+                    <div class="text-xs text-indigo-600 dark:text-indigo-400">${q.target.roman}</div>
+                    <div class="text-sm text-slate-700 dark:text-slate-300 mt-1">${q.target.zh}</div>
+                  </div>
+                  <button onclick="generateListeningQuestion(); speakKorean(appState.listeningQuiz.currentQ.target.ko); renderApp();"
+                    class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow transition">
+                    下一題 →
+                  </button>
+                </div>`
+              : ""
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    // --------------------------------------------------------------------------
+    // 6. 口說跟讀練習視圖 (Speaking)
+    // --------------------------------------------------------------------------
+    function renderSpeakingView() {
+      const sp = appState.speaking;
+      const sentences = KOREAN_DATA.sentences;
+      const current = sentences[sp.index];
+      const hasSpeechRec = Boolean(SpeechRecognitionAPI);
+      const useSelfEval = !hasSpeechRec || sp.selfEvalMode;
+
+      return `
+        <div class="max-w-2xl mx-auto space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold text-rose-600 dark:text-rose-400 uppercase">Speaking Shadowing</span>
+              <h2 class="text-2xl font-bold text-slate-900 dark:text-white">🎙️ 韓文口說跟讀練習</h2>
+              <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">先聽示範發音，再按下麥克風大聲念出韓文句子！</p>
+            </div>
+            <div class="text-sm font-medium text-slate-500 dark:text-slate-400">
+              句子進度：<strong>${sp.index + 1}</strong> / ${sentences.length}
+            </div>
+          </div>
+
+          <!-- 瀏覽器語音辨識支援提示 -->
+          ${!hasSpeechRec
+            ? `<div class="bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 rounded-2xl p-4 text-sm text-amber-800 dark:text-amber-200">
+                <strong>💡 友善提示：</strong>您目前的瀏覽器不支援自動語音辨識（SpeechRecognition，建議使用 Chrome / Edge / Safari 可體驗自動評分）。系統已自動為您切換為<strong>「自我評分模式」</strong>，您可以聽完示範後大聲跟讀並自行評估熟練度！
+              </div>`
+            : `<div class="flex justify-end">
+                <button onclick="appState.speaking.selfEvalMode = !appState.speaking.selfEvalMode; renderApp();"
+                  class="text-xs text-slate-500 hover:text-indigo-600 underline">
+                  ${useSelfEval ? "切換回麥克風自動辨識模式" : "不方便開麥克風？切換為自我評分模式"}
+                </button>
+              </div>`
+          }
+
+          <!-- 跟讀主卡片 -->
+          <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-700 shadow-sm text-center space-y-5">
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-medium bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300">
+              情境：${current.category}
+            </span>
+
+            <div class="space-y-2">
+              <div class="font-kr text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white leading-relaxed">
+                ${current.ko}
+              </div>
+              <div class="text-sm text-indigo-600 dark:text-indigo-400">${current.roman}</div>
+              <div class="text-base text-slate-600 dark:text-slate-300">${current.zh}</div>
+            </div>
+
+            <!-- 示範發音按鈕 -->
+            <div class="flex justify-center gap-3">
+              <button onclick="speakKorean('${current.ko}', 1.0)"
+                class="px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-sm font-medium flex items-center gap-1.5">
+                <span>🔊</span>
+                <span>聽標準示範</span>
+              </button>
+              <button onclick="speakKorean('${current.ko}', 0.65)"
+                class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-medium flex items-center gap-1.5">
+                <span>🐢</span>
+                <span>慢速跟讀</span>
+              </button>
+            </div>
+
+            <div class="border-t border-slate-100 dark:border-slate-700 pt-6">
+              ${!useSelfEval
+                ? `
+                  <!-- 麥克風錄音按鈕 -->
+                  <div class="flex flex-col items-center space-y-4">
+                    <div class="relative">
+                      ${sp.isRecording ? `<span class="absolute inset-0 rounded-full bg-rose-500 animate-pulse-ring"></span>` : ""}
+                      <button onclick="startSpeakingRecognition()"
+                        class="relative w-20 h-20 rounded-full flex items-center justify-center text-3xl text-white shadow-lg transition ${
+                          sp.isRecording ? "bg-rose-600 scale-105" : "bg-indigo-600 hover:bg-indigo-700"
+                        }">
+                        🎙️
+                      </button>
+                    </div>
+                    <div class="text-sm font-medium text-slate-600 dark:text-slate-300">
+                      ${sp.isRecording ? "正在聆聽中…請念出上方韓文句子" : "點擊麥克風開始錄音"}
+                    </div>
+
+                    ${sp.score !== null
+                      ? `<div class="w-full bg-slate-50 dark:bg-slate-900 rounded-2xl p-4 text-left space-y-2 border border-slate-200 dark:border-slate-700">
+                          <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-500">辨識結果</span>
+                            <span class="text-lg font-bold ${sp.score >= 80 ? "text-emerald-600" : sp.score >= 50 ? "text-amber-600" : "text-rose-600"}">
+                              相似度 ${sp.score}%
+                            </span>
+                          </div>
+                          <div class="font-kr text-lg font-bold text-slate-900 dark:text-white">
+                            「${sp.recognizedText}」
+                          </div>
+                          <div class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 pt-1">
+                            ${sp.feedback}
+                          </div>
+                        </div>`
+                      : ""
+                    }
+                  </div>
+                `
+                : `
+                  <!-- 自我評分模式 -->
+                  <div class="space-y-3">
+                    <p class="text-sm font-medium text-slate-700 dark:text-slate-300">
+                      請先點擊上方「聽標準示範」，自己大聲念出來後選擇自我評分：
+                    </p>
+                    <div class="grid grid-cols-2 gap-3">
+                      <button onclick="appState.speaking.selfRatings['${current.id}']='practice'; showToast('已記錄：需多練習，再聽一次吧！'); renderApp();"
+                        class="py-3 px-4 rounded-xl text-sm font-bold border transition ${
+                          sp.selfRatings[current.id] === "practice"
+                            ? "bg-amber-500 text-white border-amber-500"
+                            : "bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800"
+                        }">
+                        🤔 還不太順，再練練
+                      </button>
+                      <button onclick="appState.speaking.selfRatings['${current.id}']='good'; showToast('太棒了！已標記為念得很順暢 ✓'); renderApp();"
+                        class="py-3 px-4 rounded-xl text-sm font-bold border transition ${
+                          sp.selfRatings[current.id] === "good"
+                            ? "bg-emerald-600 text-white border-emerald-600"
+                            : "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
+                        }">
+                        😄 念得很順暢！
+                      </button>
+                    </div>
+                  </div>
+                `
+              }
+            </div>
+          </div>
+
+          <!-- 上一句 / 下一句切換 -->
+          <div class="flex items-center justify-between gap-3">
+            <button onclick="changeSpeakingSentence(-1)"
+              class="flex-1 py-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium hover:bg-slate-50">
+              ← 上一句
+            </button>
+            <button onclick="changeSpeakingSentence(1)"
+              class="flex-1 py-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium hover:bg-slate-50">
+              下一句 →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function changeSpeakingSentence(delta) {
+      const len = KOREAN_DATA.sentences.length;
+      appState.speaking.index = (appState.speaking.index + delta + len) % len;
+      appState.speaking.recognizedText = "";
+      appState.speaking.score = null;
+      renderApp();
+    }
+
+    // --------------------------------------------------------------------------
+    // 7. 綜合與各單元小測驗視圖 (Quiz：選擇題、填空題、配對題)
+    // --------------------------------------------------------------------------
+    function renderQuizView() {
+      const quizTabs = [
+        { key: "unit1", label: "單元1 字母" },
+        { key: "unit2", label: "單元2 發音" },
+        { key: "unit3", label: "單元3 單字" },
+        { key: "unit4", label: "單元4 句型" },
+        { key: "unit5", label: "單元5 文法" },
+        { key: "reading", label: "閱讀測驗" }
+      ];
+
+      const currentQuiz = KOREAN_DATA.quizzes[appState.activeQuizKey];
+      const bestScore = appState.progress.quizScores[appState.activeQuizKey];
+
+      return `
+        <div class="max-w-3xl mx-auto space-y-6">
+          <div>
+            <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase">Practice & Assessment</span>
+            <h2 class="text-2xl font-bold text-slate-900 dark:text-white">✍️ 單元小測驗與綜合練習</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">包含選擇題、字卡填空與配對題，送出後立即顯示完整解析並記錄成績。</p>
+          </div>
+
+          <!-- 測驗單元切換列 -->
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            ${quizTabs.map(t => `
+              <button onclick="navigateTo('quiz', '${t.key}')"
+                class="px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition ${
+                  appState.activeQuizKey === t.key
+                    ? "bg-indigo-600 text-white shadow-sm"
+                    : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+                }">
+                ${t.label}
+              </button>
+            `).join("")}
+          </div>
+
+          <!-- 測驗標題卡 -->
+          <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-lg text-slate-900 dark:text-white">${currentQuiz.title}</h3>
+            <span class="text-xs font-medium px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+              歷史最高分：${bestScore !== undefined ? `${bestScore} 分` : "尚無紀錄"}
+            </span>
+          </div>
+
+          <!-- 題目列表 -->
+          <div class="space-y-5">
+            ${currentQuiz.questions.map((q, qIdx) => renderQuizQuestionCard(q, qIdx)).join("")}
+          </div>
+
+          <!-- 送出或重新作答按鈕 -->
+          <div class="pt-2">
+            ${!appState.quizSubmitted
+              ? `<button onclick="submitQuiz()"
+                  class="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-lg transition">
+                  送出答案並查看解析
+                </button>`
+              : `<button onclick="navigateTo('quiz', '${appState.activeQuizKey}')"
+                  class="w-full py-4 rounded-2xl bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white font-bold text-base shadow transition">
+                  🔄 重新測驗一次
+                </button>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuizQuestionCard(q, qIdx) {
+      const userAns = appState.quizAnswers[qIdx];
+      const submitted = appState.quizSubmitted;
+
+      let questionBody = "";
+      let isQuestionCorrect = false;
+
+      if (q.type === "mcq") {
+        isQuestionCorrect = userAns === q.answer;
+        questionBody = `
+          <div class="space-y-2.5 mt-3">
+            ${q.options.map((opt, optIdx) => {
+              const selected = userAns === optIdx;
+              let style = "bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-700 hover:border-indigo-400";
+              if (!submitted && selected) {
+                style = "bg-indigo-50 dark:bg-indigo-950 border-indigo-600 text-indigo-700 dark:text-indigo-300 font-bold";
+              } else if (submitted) {
+                if (optIdx === q.answer) {
+                  style = "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-800 dark:text-emerald-200 font-bold";
+                } else if (selected) {
+                  style = "bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-800 dark:text-rose-200";
+                }
+              }
+              return `
+                <button onclick="selectQuizOption(${qIdx}, ${optIdx})" ${submitted ? "disabled" : ""}
+                  class="w-full p-3.5 rounded-xl border-2 text-left text-sm sm:text-base font-kr transition flex items-center justify-between ${style}">
+                  <span>${opt}</span>
+                  ${submitted && optIdx === q.answer ? "<span>✓</span>" : ""}
+                  ${submitted && selected && optIdx !== q.answer ? "<span>✗</span>" : ""}
+                </button>
+              `;
+            }).join("")}
+          </div>
+        `;
+      } else if (q.type === "fill") {
+        isQuestionCorrect = userAns === q.answer;
+        const displayBlank = userAns ? `<span class="px-2.5 py-0.5 rounded bg-indigo-600 text-white font-bold">${userAns}</span>` : `<span class="px-4 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-400">？</span>`;
+        questionBody = `
+          <div class="mt-3 space-y-3">
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 font-kr text-lg font-bold text-center border border-slate-200 dark:border-slate-700">
+              ${q.sentenceTemplate.replace("[ ___ ]", displayBlank)}
+            </div>
+            <div class="flex flex-wrap gap-2 justify-center">
+              ${q.chips.map(chip => {
+                const selected = userAns === chip;
+                return `
+                  <button onclick="selectQuizOption(${qIdx}, '${chip}')" ${submitted ? "disabled" : ""}
+                    class="px-4 py-2 rounded-xl font-kr text-base font-bold border-2 transition ${
+                      selected
+                        ? "bg-indigo-600 text-white border-indigo-600"
+                        : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-indigo-400"
+                    }">
+                    ${chip}
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      } else if (q.type === "match") {
+        const matchedList = appState.matchSelection.matchedPairs || [];
+        isQuestionCorrect = matchedList.length === q.pairs.length;
+        // 固定順序避免每次點擊重洗
+        const rightItems = [...q.pairs].sort((a, b) => a.right.localeCompare(b.right));
+
+        questionBody = `
+          <div class="mt-3 space-y-2">
+            <p class="text-xs text-slate-500 dark:text-slate-400">點選左邊項目，再點選右邊對應的答案完成配對（已配對 ${matchedList.length}/${q.pairs.length} 組）：</p>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="space-y-2">
+                ${q.pairs.map(p => {
+                  const done = matchedList.includes(p.left);
+                  const active = appState.matchSelection.left === p.left;
+                  return `
+                    <button onclick="handleQuizMatch('left', '${p.left}', ${qIdx})" ${done || submitted ? "disabled" : ""}
+                      class="w-full p-3 rounded-xl border text-left text-xs sm:text-sm font-kr font-bold transition ${
+                        done
+                          ? "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-400 text-emerald-700 dark:text-emerald-300"
+                          : active
+                            ? "bg-indigo-600 text-white border-indigo-600"
+                            : "bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-indigo-400"
+                      }">
+                      ${p.left} ${done ? "✓" : ""}
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+              <div class="space-y-2">
+                ${rightItems.map(p => {
+                  const done = matchedList.includes(p.left);
+                  return `
+                    <button onclick="handleQuizMatch('right', '${p.left}', ${qIdx})" ${done || submitted ? "disabled" : ""}
+                      class="w-full p-3 rounded-xl border text-left text-xs sm:text-sm transition ${
+                        done
+                          ? "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-400 text-emerald-700 dark:text-emerald-300"
+                          : "bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-indigo-400"
+                      }">
+                      ${p.right}
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-bold text-base text-slate-900 dark:text-white">
+              <span class="text-indigo-600 dark:text-indigo-400 mr-1.5">Q${qIdx + 1}.</span>${q.question}
+            </div>
+            ${submitted
+              ? `<span class="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                  isQuestionCorrect
+                    ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
+                    : "bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300"
+                }">
+                  ${isQuestionCorrect ? "答對" : "答錯"}
+                </span>`
+              : ""
+            }
+          </div>
+
+          ${questionBody}
+
+          ${submitted
+            ? `<div class="mt-4 p-3.5 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-900 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+                <strong class="text-indigo-700 dark:text-indigo-300">💡 解析：</strong>${q.explanation}
+              </div>`
+            : ""
+          }
+        </div>
+      `;
+    }
+
+    function selectQuizOption(qIdx, val) {
+      if (appState.quizSubmitted) return;
+      appState.quizAnswers[qIdx] = val;
+      renderApp();
+    }
+
+    function handleQuizMatch(side, leftKey, qIdx) {
+      if (appState.quizSubmitted) return;
+      const ms = appState.matchSelection;
+      if (side === "left") {
+        ms.left = leftKey;
+      } else if (side === "right") {
+        if (!ms.left) {
+          showToast("請先點選左邊的項目！");
+          return;
+        }
+        if (ms.left === leftKey) {
+          if (!ms.matchedPairs.includes(leftKey)) {
+            ms.matchedPairs.push(leftKey);
+          }
+          appState.quizAnswers[qIdx] = ms.matchedPairs.length;
+          ms.left = null;
+        } else {
+          showToast("配對不正確，請再試一次！", "error");
+          ms.left = null;
+        }
+      }
+      renderApp();
+    }
+
+    function submitQuiz() {
+      const currentQuiz = KOREAN_DATA.quizzes[appState.activeQuizKey];
+      let correctCount = 0;
+
+      currentQuiz.questions.forEach((q, idx) => {
+        const ans = appState.quizAnswers[idx];
+        if (q.type === "mcq" && ans === q.answer) correctCount++;
+        if (q.type === "fill" && ans === q.answer) correctCount++;
+        if (q.type === "match" && (appState.matchSelection.matchedPairs.length === q.pairs.length)) correctCount++;
+      });
+
+      const score = Math.round((correctCount / currentQuiz.questions.length) * 100);
+      appState.quizSubmitted = true;
+
+      const prevBest = appState.progress.quizScores[appState.activeQuizKey] || 0;
+      if (score >= prevBest) {
+        appState.progress.quizScores[appState.activeQuizKey] = score;
+      }
+      saveProgress();
+
+      showToast(`測驗完成！本次得分：${score} 分`);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      renderApp();
+    }
+
+    /**
+     * ============================================================================
+     * 第六部分：應用程式啟動初始化
+     * ============================================================================
+     */
+    window.onload = function () {
+      applyTheme(appState.progress.theme);
+      initLetterMatchingGame();
+      generateListeningQuestion();
+      renderApp();
+    };
+  </script>
+</body>
+</html>
